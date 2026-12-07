@@ -91,7 +91,7 @@ const strings = {
   movesLeft:[n=>n===1?'נותר מהלך אחד':`נותרו ${n} מהלכים`,n=>`${n} ${n===1?'move':'moves'} left`],
   thinking:['השועל חושב…','Fox is thinking…'],
   yourMove:['התור שלך','Your move'],
-  promote:['לאיזה כלי יהפוך הרגלי?','Choose what your pawn becomes'],
+  promote:['לאיזה כלי יהפוך החייל?','Choose what your pawn becomes'],
   promoteTo:[piece=>`הכתרה ל${piece}`,piece=>`Promote to ${piece}`],
   tapPiece:['נוגעים בכלי כדי לראות לאן הוא יכול לזוז.','Tap a piece to see where it can go.'],
   whitePieces:['הכלים הלבנים שלך.','You play the white pieces.'],
@@ -109,7 +109,7 @@ const strings = {
   hintSquares:[(from,to)=>`כדאי לנסות מ־${from} ל־${to}.`,(from,to)=>`Try ${from} to ${to}.`],
   freshStart:['אפשר להתחיל מחדש.','Try a fresh start!'],
   knightHint:['קפיצה בצורת ר׳: שתי משבצות בכיוון אחד ואחת הצידה.','Follow the L: two squares, then one to the side.'],
-  p:['רגלי','pawn'], n:['פרש','knight'], b:['רץ','bishop'], r:['צריח','rook'], q:['מלכה','queen'], k:['מלך','king'],
+  p:['חייל','pawn'], n:['פרש','knight'], b:['רץ','bishop'], r:['צריח','rook'], q:['מלכה','queen'], k:['מלך','king'],
   fox:['שועל','Fox'], frog:['צפרדע','Frog'], bear:['דוב','Bear'], owl:['ינשוף','Owl'],
   rabbit:['ארנב','Rabbit'], panda:['פנדה','Panda'], cat:['חתול','Cat'], penguin:['פינגווין','Penguin'],
 };
