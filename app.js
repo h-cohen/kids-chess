@@ -1,12 +1,16 @@
-import { BoardEngine, installChess } from './board-engine.js';
-import { Puzzle, botMove } from './puzzle.js';
-import { avatars, avatarOf, StorageService } from './storage.js';
+import { installChess } from './board-engine.js';
+import { botMove } from './puzzle.js';
+import { avatars, avatarOf, stateKey, StorageService } from './storage.js';
 import { celebrate, sound } from './feedback.js';
 import { defaultLanguage, text, activityText, pieceLabel } from './language.js';
+import { createRound, playRoundMove } from './round.js';
+import { themes, themeById } from './themes.js';
+import { canPlay } from './progression.js';
 
 const main = document.querySelector('#main');
 const playerBar = document.querySelector('#player-bar');
 const navigation = document.querySelector('#navigation');
+const themePicker = document.querySelector('#theme-picker');
 const cdn = 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js';
 const symbols = {p:'♟', n:'♞', b:'♝', r:'♜', q:'♛', k:'♚'};
 const files = 'abcdefgh';
@@ -25,9 +29,11 @@ let installPrompt;
 let syncStatus = 'syncing';
 let audio = true;
 let language = defaultLanguage;
+let theme = themeById();
 try {
   audio = localStorage.getItem('checkmate-audio') !== 'off';
   if (localStorage.getItem('checkmate-language') === 'en') language = 'en';
+  theme = themeById(localStorage.getItem('checkmate-theme'));
 } catch {}
 const t = (key, ...args) => text(language, key, ...args);
 const localized = (activity, field) => activityText(language, activity, field);
@@ -47,6 +53,7 @@ function applyLanguage() {
   document.querySelector('[data-i18n="brandLead"]').textContent = t('brandLead');
   document.querySelector('[data-i18n="brandTail"]').textContent = t('brandTail');
   for (const item of document.querySelectorAll('.static-text')) item.textContent = t(item.dataset.i18n);
+  document.querySelector('.theme-button').setAttribute('aria-label', t('themes'));
   for (const button of document.querySelectorAll('[data-action="language"]')) {
     button.lang = target;
     button.dir = target === 'he' ? 'rtl' : 'ltr';
@@ -55,13 +62,30 @@ function applyLanguage() {
   }
 }
 
+function applyTheme() {
+  document.documentElement.dataset.theme = theme.id;
+  document.querySelector('#theme-indicator').textContent = theme.symbol;
+  document.querySelector('meta[name="theme-color"]').content =
+    getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
+}
+
+function renderThemePicker() {
+  themePicker.querySelector('.theme-options').innerHTML = themes.map(item => `
+    <button type="button" class="theme-option" data-action="theme" data-id="${item.id}" aria-pressed="${theme.id === item.id}">
+      <span class="theme-swatch" data-palette="${item.id}" aria-hidden="true"><span>${item.symbol}</span></span>
+      <b>${item[language]}</b><span class="theme-check" aria-hidden="true">✓</span>
+    </button>`).join('');
+}
+
 const service = new StorageService(status => {
   syncStatus = status;
   if (!chapters.length) return;
   renderHeader();
   if (screen === 'profiles' && !creating && !draftName &&
       !main.querySelector('#profile-form')?.contains(document.activeElement)) renderProfiles();
-  if (screen === 'trophies') renderTrophies();
+  if (screen === 'map' && status === 'synced' && !main.contains(document.activeElement)) renderMap();
+  const saveNote = main.querySelector('[data-sync-status]');
+  if (saveNote) saveNote.textContent = t(status);
 });
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
@@ -70,7 +94,7 @@ const currentProfile = () => service.get(activeName);
 const completed = id => currentProfile()?.CompletedJSON.includes(id) ?? false;
 const avatar = (item, extra = '') => `<span aria-hidden="true" class="avatar ${extra}" style="--avatar:${item.color}">${item.emoji}</span>`;
 const firstOpen = () => trail.findIndex(activity => !completed(activity.id));
-const isOpen = index => completed(trail[index].id) || firstOpen() === -1 || index <= firstOpen();
+const isOpen = index => canPlay(trail, index, new Set(currentProfile()?.CompletedJSON));
 
 function renderHeader() {
   const person = currentProfile();
@@ -115,6 +139,16 @@ function hero(isWelcome) {
   </section>`;
 }
 
+function resumeMarkup() {
+  const saved = service.getRound(activeName);
+  const index = trail.findIndex(activity => activity.id === saved?.id);
+  if (index === -1 || !saved.moves?.length || !isOpen(index)) return '';
+  return `<button type="button" class="resume-button" data-action="play" data-index="${index}">
+    <span aria-hidden="true">${language === 'he' ? '◀' : '▶'}</span>
+    <span><b>${t('resume')}</b><small>${localized(trail[index],'title')}</small></span>
+  </button>`;
+}
+
 function renderProfiles() {
   const profiles = service.list();
   const showForm = creating || !profiles.length;
@@ -148,7 +182,7 @@ function renderMap() {
     const index = trail.indexOf(level);
     const done = completed(level.id);
     const open = isOpen(index);
-    return `<button type="button" class="level ${done ? 'done' : index === next ? 'current' : ''}" data-action="play" data-index="${index}"
+    return `<button type="button" class="level ${done ? 'done' : index === next ? 'current' : open ? 'available' : ''}" data-action="play" data-index="${index}"
       ${open ? '' : 'disabled'} aria-label="${t('riddle')} ${level.number}, ${escape(localized(level,'title'))}${done ? `, ${t('completed')}` : open ? '' : `, ${t('locked')}`}">
       <span>${level.number}</span><span class="level-mark" aria-hidden="true">${done ? '★' : index === next ? (language === 'he' ? '◀' : '▶') : '·'}</span>
     </button>`;
@@ -156,6 +190,7 @@ function renderMap() {
   const bossIndex = trail.indexOf(chapter.boss);
   main.className = 'app-main dashboard';
   main.innerHTML = hero(false) + `<section class="panel world-panel">
+    ${resumeMarkup()}
     <div class="world-nav">
       <span class="eyebrow">${t('world', worldIndex+1, chapters.length)}</span>
       <div class="world-arrows" aria-label="${t('browseWorlds')}">
@@ -169,11 +204,13 @@ function renderMap() {
     </div>
     <div class="riddle-heading"><b>${t('riddles')}</b><span>${t('solved', `<bdi dir="ltr">${chapterCount} / ${chapter.levels.length}</bdi>`)}</span></div>
     <div class="level-grid">${rows}</div>
+    <p class="form-note">${t('skipRule')}</p>
     <button type="button" class="boss-tile" data-action="play" data-index="${bossIndex}" ${isOpen(bossIndex) ? '' : 'disabled'}>
       <span class="boss-icon" aria-hidden="true">🏆</span>
       <span><b>${localized(chapter.boss,'title')}</b><small>${t(completed(chapter.boss.id) ? 'trophyEarned' : isOpen(bossIndex) ? 'readyToPlay' : 'unlockBoss')}</small></span>
       <span class="boss-arrow" dir="ltr" aria-hidden="true">${isOpen(bossIndex) ? nextArrow() : '🔒'}</span>
     </button>
+    <p class="form-note" data-sync-status role="status">${t(syncStatus)}</p>
   </section>`;
 }
 
@@ -186,7 +223,7 @@ function renderTrophies() {
       return `<li class="${completed(boss.id) ? 'earned' : ''}"><span aria-hidden="true">🏆</span>
       <div><b>${localized(boss,'title')}</b><small>${completed(boss.id) ? t('trophyEarned') : localized(chapter,'place')}</small></div></li>`;
     }).join('')}</ul>
-    <p class="form-note" aria-live="polite">${t(syncStatus)}</p>
+    <p class="form-note" data-sync-status role="status">${t(syncStatus)}</p>
     ${installButton()}
   </section>`;
 }
@@ -210,14 +247,29 @@ function chooseProfile(profile) {
   openScreen('map');
 }
 
-function startActivity(index) {
+function startActivity(index, restart = false) {
   if (!currentProfile() || !trail[index] || !isOpen(index)) return;
   clearTimeout(botTimer);
   const activity = trail[index];
-  const puzzle = activity.number ? new Puzzle(activity) : null;
-  game = {activity, index, puzzle, board:puzzle?.board ?? new BoardEngine(activity), clean:true, message:''};
+  game = createRound(activity, index, restart ? null : service.getRound(activeName));
+  game.focusSquare = game.board.entries().find(([,piece]) => piece[0] === 'w')?.[0] ?? 'a1';
   worldIndex = activity.world;
+  saveGame();
   openScreen('game');
+  if (game.puzzle?.done) return finish({winner:'w'});
+  if (!game.puzzle) {
+    const outcome = game.board.outcome();
+    if (outcome) return finish(outcome);
+    if (game.board.turn === 'b') {
+      queueBot();
+      renderGame();
+    }
+  }
+}
+
+function saveGame() {
+  const {activity,moves,clean} = game;
+  game.saved = service.saveRound(activeName, {id:activity.id,moves,clean});
 }
 
 function annotation(square) {
@@ -263,8 +315,9 @@ function boardMarkup() {
       if (game.activity.safe && !piece && board.attacked(sq, 'b')) classes.push('danger-square');
       if (checkedKings.has(sq)) classes.push('checked-king');
       if (board.lastMove?.from === sq || board.lastMove?.to === sq) classes.push('last-move');
+      if (game.animate && board.lastMove?.to === sq) classes.push('last-arrival');
       const label = [sq, piece && pieceLabel(language, piece), mark && t('markedSquare'), legal && t('legalMove')].filter(Boolean).join(', ');
-      cells.push(`<button type="button" class="${classes.join(' ')}" data-action="square" data-square="${sq}" aria-pressed="${selected === sq}" aria-label="${label}" ${game.result || game.thinking ? 'aria-disabled="true"' : ''}>
+      cells.push(`<button type="button" class="${classes.join(' ')}" data-action="square" data-square="${sq}" tabindex="${game.focusSquare === sq ? 0 : -1}" aria-pressed="${selected === sq}" aria-label="${label}" ${game.result || game.thinking ? 'aria-disabled="true"' : ''}>
         ${x === 0 ? `<span class="rank" aria-hidden="true">${y+1}</span>` : ''}
         ${y === 0 ? `<span class="file" aria-hidden="true">${files[x]}</span>` : ''}
         ${mark ? `<span class="board-mark ${piece ? 'occupied-mark' : ''}" aria-hidden="true">${mark}</span>` : ''}
@@ -281,19 +334,20 @@ function resultMarkup() {
   if (!result) return '';
   const win = result.winner === 'w';
   const isPuzzle = Boolean(activity.number);
-  const next = trail[index+1] && isOpen(index+1);
+  const next = trail.findIndex((entry, candidate) => candidate > index && !completed(entry.id) && isOpen(candidate));
   const title = t(win ? isPuzzle ? 'riddleSolved' : 'trophyEarned' : result.winner ? 'goodGame' : 'draw');
   return `<section class="result" aria-live="polite">
     <div class="result-symbol" aria-hidden="true">${win ? isPuzzle ? '★' : '🏆' : '✦'}</div>
     <h2>${title}</h2>
     <p>${t(win ? isPuzzle ? (game.newAward ? 'starAdded' : 'solvedAgain') : 'trophyAdded' : 'nextRound')}</p>
-    ${win ? `<button type="button" class="primary" data-action="${next ? 'play' : 'map'}" data-index="${index+1}">${t(next ? 'keepGoing' : 'backToTrail')} <span aria-hidden="true">${forward()}</span></button>`
+    ${win ? `<button type="button" class="primary" data-action="${next >= 0 ? 'play' : 'map'}" data-index="${next}">${t(next >= 0 ? 'keepGoing' : 'backToTrail')} <span aria-hidden="true">${forward()}</span></button>`
       : `<button type="button" class="primary" data-action="restart">${t('playAgain')} ↻</button>`}
   </section>`;
 }
 
 function renderGame(focus = '') {
   const {activity, board, puzzle} = game;
+  if (focus) game.focusSquare = focus;
   const mode = puzzle ? `${t('riddle')} ${activity.number}` : t('bossBattle');
   const moveCount = puzzle ? t('movesLeft', puzzle.remaining) : t(game.thinking ? 'thinking' : 'yourMove');
   main.className = 'app-main game-layout';
@@ -314,8 +368,10 @@ function renderGame(focus = '') {
       <div class="game-tools">
         ${puzzle ? `<button type="button" data-action="hint" class="secondary">✧ ${t('hint')}</button>` : ''}
         <button type="button" data-action="restart" class="secondary">↻ ${t('restart')}</button>
-      </div>`}
+      </div>
+      <p class="form-note round-save">${t(game.saved ? 'roundSaved' : 'roundSaveFailed')}</p>`}
   </section>`;
+  game.animate = false;
   if (focus) main.querySelector(`[data-square="${focus}"]`)?.focus({preventScroll:true});
 }
 
@@ -334,6 +390,7 @@ function badMove(square) {
   if (game.puzzle && !completed(game.activity.id)) {
     game.clean = false;
     service.breakStreak(activeName);
+    saveGame();
     renderHeader();
   }
   sound('invalid', audio);
@@ -374,36 +431,44 @@ function tapSquare(square) {
 
 function playMove(move) {
   if (!game || !move) return;
-  const {puzzle} = game;
   game.promotionMoves = undefined;
-  if (puzzle) {
-    const result = puzzle.tryMove(move);
-    if (!result.accepted) return badMove(move.from);
-    game.board = puzzle.board;
-    if (puzzle.done) return finish({winner:'w'});
+  const result = playRoundMove(game, move);
+  if (!result.accepted) return badMove(move.from);
+  saveGame();
+  game.animate = true;
+  if (game.puzzle) {
+    if (result.done) return finish({winner:'w'});
     game.message = 'niceMove';
   } else {
-    if (!game.board.play(move)) return badMove(move.from);
     const outcome = game.board.outcome();
     if (outcome) return finish(outcome);
-    game.thinking = true;
-    game.message = game.board.inCheck() ? 'foxInCheck' : 'foxMove';
-    const round = game;
-    botTimer = setTimeout(() => {
-      if (round !== game) return;
-      const reply = botMove(game.board);
-      if (reply) game.board.play(reply);
-      game.thinking = false;
-      const end = game.board.outcome();
-      if (end) return finish(end);
-      game.message = game.board.inCheck() ? 'kingInCheck' : 'yourTurn';
-      renderGame(move.to);
-    }, 460);
+    queueBot();
   }
   game.selected = undefined;
   game.hint = undefined;
   sound(move.captured ? 'capture' : 'move', audio);
   renderGame(move.to);
+}
+
+function queueBot() {
+  game.thinking = true;
+  game.message = game.board.inCheck() ? 'foxInCheck' : 'foxMove';
+  const round = game;
+  botTimer = setTimeout(() => {
+    if (round !== game) return;
+    const reply = botMove(game.board);
+    if (reply) {
+      playRoundMove(game, reply);
+      saveGame();
+      game.animate = true;
+    }
+    game.thinking = false;
+    const end = game.board.outcome();
+    if (end) return finish(end);
+    game.message = game.board.inCheck() ? 'kingInCheck' : 'yourTurn';
+    const square = document.activeElement?.dataset.square;
+    renderGame(square);
+  }, 460);
 }
 
 function finish(result) {
@@ -415,14 +480,16 @@ function finish(result) {
     sound('win', audio);
     celebrate(document.querySelector('#confetti'));
   }
+  if (!service.localError) service.saveRound(activeName, null);
   render();
   main.querySelector('.result button')?.focus({preventScroll:true});
 }
 
-async function lockLandscape() {
-  if (matchMedia('(display-mode: standalone)').matches) {
-    try { await window.screen.orientation?.lock?.('landscape'); } catch {}
-  }
+function lockPhoneLandscape() {
+  const phone = matchMedia('(pointer: coarse) and (hover: none)').matches &&
+    Math.min(window.screen.width, window.screen.height) <= 740;
+  if (!phone || !matchMedia('(display-mode: standalone)').matches) return;
+  window.screen.orientation?.lock?.('landscape')?.catch(() => {});
 }
 
 document.addEventListener('click', async event => {
@@ -434,6 +501,21 @@ document.addEventListener('click', async event => {
     try { localStorage.setItem('checkmate-language', language); } catch {}
     applyLanguage();
     if (chapters.length) render();
+    return;
+  }
+  if (action === 'themes') {
+    renderThemePicker();
+    themePicker.showModal();
+    themePicker.querySelector('[aria-pressed="true"]')?.focus();
+    return;
+  }
+  if (action === 'theme') {
+    theme = themeById(id);
+    try { localStorage.setItem('checkmate-theme', theme.id); } catch {}
+    applyTheme();
+    for (const option of themePicker.querySelectorAll('.theme-option')) {
+      option.setAttribute('aria-pressed', String(option === button));
+    }
     return;
   }
   if (!chapters.length) return;
@@ -455,7 +537,7 @@ document.addEventListener('click', async event => {
       break;
     case 'select-profile':
       chooseProfile(service.list()[Number(index)]);
-      lockLandscape();
+      lockPhoneLandscape();
       break;
     case 'profiles':
       creating = false;
@@ -484,7 +566,7 @@ document.addEventListener('click', async event => {
       renderGame(game.hint?.from);
       break;
     case 'restart':
-      startActivity(game.index);
+      startActivity(game.index, true);
       break;
     case 'promote':
       playMove(game.promotionMoves?.find(move => move.promotion === id));
@@ -505,6 +587,22 @@ document.addEventListener('click', async event => {
   }
 });
 
+const arrowSteps = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,1], ArrowDown:[0,-1]};
+main.addEventListener('keydown', event => {
+  const square = event.target.dataset.square;
+  const step = arrowSteps[event.key];
+  if (!game || !square || !step) return;
+  event.preventDefault();
+  const file = files.indexOf(square[0]) + step[0];
+  const rank = Number(square[1]) + step[1];
+  if (file < 0 || file >= game.board.cols || rank < 1 || rank > game.board.rows) return;
+  game.focusSquare = files[file] + rank;
+  event.target.tabIndex = -1;
+  const target = main.querySelector(`[data-square="${game.focusSquare}"]`);
+  target.tabIndex = 0;
+  target.focus();
+});
+
 document.addEventListener('input', event => {
   if (event.target.id === 'kid-name') draftName = event.target.value;
 });
@@ -519,14 +617,20 @@ document.addEventListener('submit', event => {
     profileError = 'nicknameTaken';
   } else {
     chooseProfile(service.create(name, chosenAvatar.id));
-    lockLandscape();
+    lockPhoneLandscape();
     return;
   }
   document.querySelector('#profile-message').textContent = t(profileError);
 });
 
 window.addEventListener('online', () => service.sync());
-window.addEventListener('focus', () => { if (service.pending.size) service.sync(); });
+window.addEventListener('focus', () => service.sync());
+window.addEventListener('storage', event => {
+  if (event.key !== stateKey || !chapters.length) return;
+  service.refresh();
+  if (screen === 'game') renderHeader();
+  else if (!draftName && !creating) render();
+});
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   installPrompt = event;
@@ -561,11 +665,13 @@ async function boot() {
   });
   render();
   service.sync();
-  lockLandscape();
+  lockPhoneLandscape();
 }
 
 applyLanguage();
+applyTheme();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(() => {});
-boot().catch(() => {
+boot().catch(error => {
+  console.error(error);
   main.innerHTML = `<section class="panel"><h1 class="static-text" data-i18n="loadError">${t('loadError')}</h1><p class="static-text" data-i18n="reload">${t('reload')}</p></section>`;
 });

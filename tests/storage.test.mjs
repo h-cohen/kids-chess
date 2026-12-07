@@ -65,3 +65,37 @@ test('existing sheet profiles can store CompletedJSON as a JSON string', async (
   assert.equal(store.get('Tilly').Stars, 2);
   assert.deepEqual(store.get('Tilly').CompletedJSON, ['level_1_1','level_1_2']);
 });
+
+test('failed uploads retry automatically without losing offline progress', async () => {
+  let attempt = 0;
+  const scheduled = [];
+  const store = new StorageService(() => {}, {
+    storage:memoryStorage(), schedule:(run, delay) => { scheduled.push({run,delay}); return 1; },
+    cancel:() => {},
+    request:async (_url, options) => {
+      if (options.method !== 'POST') return Response.json([]);
+      if (++attempt === 1) throw new Error('offline');
+      return Response.json({success:true});
+    },
+  });
+  store.create('Tilly', 'owl');
+  await store.sync();
+  assert.equal(store.pending.size, 1);
+  assert.equal(scheduled[0].delay, 2000);
+  await scheduled[0].run();
+  assert.equal(store.pending.size, 0);
+});
+
+test('two open tabs preserve each other’s puzzle completions', async () => {
+  const storage = memoryStorage();
+  const request = async () => { throw new Error('offline'); };
+  const first = new StorageService(() => {}, {storage, request});
+  first.create('Tilly', 'owl');
+  const second = new StorageService(() => {}, {storage, request});
+  first.complete('Tilly', {id:'level_1_1',number:1}, true);
+  second.complete('Tilly', {id:'level_1_2',number:2}, true);
+  const reader = new StorageService(() => {}, {storage, request});
+  await Promise.all([first.sync(), second.sync()]);
+  assert.equal(reader.get('Tilly').Stars, 2);
+  assert.equal(reader.streak('Tilly'), 2);
+});

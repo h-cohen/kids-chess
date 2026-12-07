@@ -25,12 +25,20 @@
       </button>
       <div class="header-actions">
         <div id="player-bar" class="player-bar"></div>
+        <button class="language-button theme-button" type="button" data-action="themes" aria-haspopup="dialog">
+          <span id="theme-indicator" aria-hidden="true">✦</span><span class="static-text theme-button-label" data-i18n="themes">עיצובים</span>
+        </button>
         <button class="language-button" type="button" data-action="language" lang="en" dir="ltr" aria-label="Switch to English">English</button>
       </div>
     </header>
     <main id="main" class="app-main"><p class="loading static-text" data-i18n="opening">השביל נפתח…</p></main>
     <footer id="navigation" class="navigation"></footer>
   </div>
+  <dialog id="theme-picker" aria-labelledby="theme-title">
+    <h2 id="theme-title" class="static-text" data-i18n="pickTheme">בחירת עיצוב</h2>
+    <div class="theme-options"></div>
+    <form method="dialog"><button class="primary static-text" data-i18n="themeDone">סיום</button></form>
+  </dialog>
   <canvas id="confetti" aria-hidden="true"></canvas>
   <script type="module" src="./app.js"></script>
 </body>
