@@ -3,14 +3,18 @@ import { botMove } from './puzzle.js';
 import { avatars, avatarOf, stateKey, StorageService } from './storage.js';
 import { celebrate, sound } from './feedback.js';
 import { defaultLanguage, text, activityText, pieceLabel } from './language.js';
-import { createRound, playRoundMove } from './round.js';
+import { createRound, playRoundMove, roundOutcome } from './round.js';
 import { themes, themeById } from './themes.js';
 import { canPlay } from './progression.js';
+import { AdminPanel } from './admin-panel.js';
+import { chapterTrail } from './curriculum.js';
+import { lessonText } from './lessons.js';
 
 const main = document.querySelector('#main');
 const playerBar = document.querySelector('#player-bar');
 const navigation = document.querySelector('#navigation');
 const themePicker = document.querySelector('#theme-picker');
+const lessonDialog = document.querySelector('#lesson-dialog');
 const cdn = 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js';
 const symbols = {p:'♟', n:'♞', b:'♝', r:'♜', q:'♛', k:'♚'};
 const files = 'abcdefgh';
@@ -28,12 +32,16 @@ let botTimer;
 let installPrompt;
 let syncStatus = 'syncing';
 let audio = true;
+let crestTaps = 0;
+let lastCrestTap = 0;
 let language = defaultLanguage;
 let theme = themeById();
+let seenLessons = new Set();
 try {
   audio = localStorage.getItem('checkmate-audio') !== 'off';
   if (localStorage.getItem('checkmate-language') === 'en') language = 'en';
   theme = themeById(localStorage.getItem('checkmate-theme'));
+  seenLessons = new Set(JSON.parse(localStorage.getItem('checkmate-lessons') ?? '[]'));
 } catch {}
 const t = (key, ...args) => text(language, key, ...args);
 const localized = (activity, field) => activityText(language, activity, field);
@@ -72,7 +80,7 @@ function applyTheme() {
 function renderThemePicker() {
   themePicker.querySelector('.theme-options').innerHTML = themes.map(item => `
     <button type="button" class="theme-option" data-action="theme" data-id="${item.id}" aria-pressed="${theme.id === item.id}">
-      <span class="theme-swatch" data-palette="${item.id}" aria-hidden="true"><span>${item.symbol}</span></span>
+      <span class="theme-swatch" data-palette="${item.id}" aria-hidden="true">${pieceArt('n','w','theme-preview')}</span>
       <b>${item[language]}</b><span class="theme-check" aria-hidden="true">✓</span>
     </button>`).join('');
 }
@@ -80,6 +88,7 @@ function renderThemePicker() {
 const service = new StorageService(status => {
   syncStatus = status;
   if (!chapters.length) return;
+  if (reconcileProfile()) return;
   renderHeader();
   if (screen === 'profiles' && !creating && !draftName &&
       !main.querySelector('#profile-form')?.contains(document.activeElement)) renderProfiles();
@@ -88,11 +97,38 @@ const service = new StorageService(status => {
   if (saveNote) saveNote.textContent = t(status);
 });
 
+const adminPanel = new AdminPanel(document.querySelector('#admin-panel'), {
+  language:() => language,
+  chapters:() => chapters,
+  onChange:async () => {
+    await service.running;
+    await service.sync();
+  },
+});
+
+function reconcileProfile() {
+  if (!activeName) return false;
+  if (!service.get(activeName)) {
+    activeName = undefined;
+    openScreen('profiles');
+    return true;
+  }
+  if (game && game.revision !== service.revision(activeName)) {
+    openScreen('map');
+    return true;
+  }
+  return false;
+}
+
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
 const currentProfile = () => service.get(activeName);
 const completed = id => currentProfile()?.CompletedJSON.includes(id) ?? false;
 const avatar = (item, extra = '') => `<span aria-hidden="true" class="avatar ${extra}" style="--avatar:${item.color}">${item.emoji}</span>`;
+const pieceArt = (type, color, extra = '') => {
+  const column = 'pnbrqk'.indexOf(type) + (color === 'w' ? 0 : 6);
+  return `<span class="art-piece ${extra}" style="--piece-col:${column}" aria-hidden="true">${symbols[type]}</span>`;
+};
 const firstOpen = () => trail.findIndex(activity => !completed(activity.id));
 const isOpen = index => canPlay(trail, index, new Set(currentProfile()?.CompletedJSON));
 
@@ -178,7 +214,7 @@ function renderMap() {
   const chapter = chapters[worldIndex];
   const chapterCount = chapter.levels.filter(level => completed(level.id)).length;
   const next = firstOpen();
-  const rows = chapter.levels.map(level => {
+  const renderLevel = level => {
     const index = trail.indexOf(level);
     const done = completed(level.id);
     const open = isOpen(index);
@@ -186,7 +222,27 @@ function renderMap() {
       ${open ? '' : 'disabled'} aria-label="${t('riddle')} ${level.number}, ${escape(localized(level,'title'))}${done ? `, ${t('completed')}` : open ? '' : `, ${t('locked')}`}">
       <span>${level.number}</span><span class="level-mark" aria-hidden="true">${done ? '★' : index === next ? (language === 'he' ? '◀' : '▶') : '·'}</span>
     </button>`;
-  }).join('');
+  };
+  const groups = [];
+  let rows = '';
+  for (const entry of chapter.activities.slice(0,-1)) {
+    if (entry.number) {
+      rows += renderLevel(entry);
+      continue;
+    }
+    if (rows) groups.push(`<div class="level-grid">${rows}</div>`);
+    rows = '';
+    const index = trail.indexOf(entry);
+    const open = isOpen(index);
+    const done = completed(entry.id);
+    groups.push(`<button type="button" class="practice-tile ${done ? 'practice-done' : ''}" data-action="play" data-index="${index}" ${open ? '' : 'disabled'}>
+      <span class="practice-icon" aria-hidden="true">♟</span>
+      <span><small>${t('practice')}</small><b>${localized(entry,'title')}</b>
+      <small>${t(done ? 'practiceDone' : open ? 'readyToPlay' : 'practiceLocked')}</small></span>
+      <span class="boss-arrow" dir="ltr" aria-hidden="true">${done ? '✓' : open ? nextArrow() : '🔒'}</span>
+    </button>`);
+  }
+  if (rows) groups.push(`<div class="level-grid">${rows}</div>`);
   const bossIndex = trail.indexOf(chapter.boss);
   main.className = 'app-main dashboard';
   main.innerHTML = hero(false) + `<section class="panel world-panel">
@@ -203,7 +259,7 @@ function renderMap() {
       <div><p>${localized(chapter,'place')}</p><h2>${localized(chapter,'title')}</h2></div>
     </div>
     <div class="riddle-heading"><b>${t('riddles')}</b><span>${t('solved', `<bdi dir="ltr">${chapterCount} / ${chapter.levels.length}</bdi>`)}</span></div>
-    <div class="level-grid">${rows}</div>
+    <div class="stage-groups">${groups.join('')}</div>
     <p class="form-note">${t('skipRule')}</p>
     <button type="button" class="boss-tile" data-action="play" data-index="${bossIndex}" ${isOpen(bossIndex) ? '' : 'disabled'}>
       <span class="boss-icon" aria-hidden="true">🏆</span>
@@ -252,19 +308,36 @@ function startActivity(index, restart = false) {
   clearTimeout(botTimer);
   const activity = trail[index];
   game = createRound(activity, index, restart ? null : service.getRound(activeName));
+  game.revision = service.revision(activeName);
   game.focusSquare = game.board.entries().find(([,piece]) => piece[0] === 'w')?.[0] ?? 'a1';
   worldIndex = activity.world;
   saveGame();
   openScreen('game');
+  const lesson = activity.lesson;
+  const seenKey = JSON.stringify([activeName.trim().toLowerCase(),lesson]);
+  if (lesson && !seenLessons.has(seenKey) && showLesson(lesson)) {
+    seenLessons.add(seenKey);
+    try { localStorage.setItem('checkmate-lessons', JSON.stringify([...seenLessons])); } catch {}
+  }
   if (game.puzzle?.done) return finish({winner:'w'});
   if (!game.puzzle) {
-    const outcome = game.board.outcome();
+    const outcome = roundOutcome(game);
     if (outcome) return finish(outcome);
     if (game.board.turn === 'b') {
       queueBot();
       renderGame();
     }
   }
+}
+
+function showLesson(id) {
+  const lesson = lessonText(id, language);
+  if (!lesson || lessonDialog.open) return false;
+  lessonDialog.innerHTML = `<div class="lesson-heading">${pieceArt(lesson.piece,'w','lesson-piece')}
+    <div><span class="eyebrow">${t('lessonLabel')}</span><h2 id="lesson-title">${lesson.title}</h2></div></div>
+    <p>${lesson.body}</p><form method="dialog"><button class="primary" autofocus>${t('lessonPlay')}</button></form>`;
+  lessonDialog.showModal();
+  return true;
 }
 
 function saveGame() {
@@ -321,7 +394,7 @@ function boardMarkup() {
         ${x === 0 ? `<span class="rank" aria-hidden="true">${y+1}</span>` : ''}
         ${y === 0 ? `<span class="file" aria-hidden="true">${files[x]}</span>` : ''}
         ${mark ? `<span class="board-mark ${piece ? 'occupied-mark' : ''}" aria-hidden="true">${mark}</span>` : ''}
-        ${piece ? `<span class="piece ${piece[0] === 'w' ? 'white-piece' : 'black-piece'}" aria-hidden="true">${symbols[piece[1]]}</span>` : ''}
+        ${piece ? pieceArt(piece[1],piece[0],`piece ${piece[0] === 'w' ? 'white-piece' : 'black-piece'}`) : ''}
         ${legal ? `<span class="move-dot ${piece ? 'capture-dot' : ''}" aria-hidden="true"></span>` : ''}
       </button>`);
     }
@@ -334,12 +407,13 @@ function resultMarkup() {
   if (!result) return '';
   const win = result.winner === 'w';
   const isPuzzle = Boolean(activity.number);
+  const isPractice = Boolean(activity.practiceGoal);
   const next = trail.findIndex((entry, candidate) => candidate > index && !completed(entry.id) && isOpen(candidate));
-  const title = t(win ? isPuzzle ? 'riddleSolved' : 'trophyEarned' : result.winner ? 'goodGame' : 'draw');
+  const title = t(win ? isPuzzle ? 'riddleSolved' : isPractice ? 'practiceDone' : 'trophyEarned' : result.winner ? 'goodGame' : 'draw');
   return `<section class="result" aria-live="polite">
-    <div class="result-symbol" aria-hidden="true">${win ? isPuzzle ? '★' : '🏆' : '✦'}</div>
+    <div class="result-symbol" aria-hidden="true">${win ? isPuzzle ? '★' : isPractice ? '✓' : '🏆' : '✦'}</div>
     <h2>${title}</h2>
-    <p>${t(win ? isPuzzle ? (game.newAward ? 'starAdded' : 'solvedAgain') : 'trophyAdded' : 'nextRound')}</p>
+    <p>${t(win ? isPuzzle ? (game.newAward ? 'starAdded' : 'solvedAgain') : isPractice ? 'practiceWellDone' : 'trophyAdded' : 'nextRound')}</p>
     ${win ? `<button type="button" class="primary" data-action="${next >= 0 ? 'play' : 'map'}" data-index="${next}">${t(next >= 0 ? 'keepGoing' : 'backToTrail')} <span aria-hidden="true">${forward()}</span></button>`
       : `<button type="button" class="primary" data-action="restart">${t('playAgain')} ↻</button>`}
   </section>`;
@@ -348,7 +422,7 @@ function resultMarkup() {
 function renderGame(focus = '') {
   const {activity, board, puzzle} = game;
   if (focus) game.focusSquare = focus;
-  const mode = puzzle ? `${t('riddle')} ${activity.number}` : t('bossBattle');
+  const mode = puzzle ? `${t('riddle')} ${activity.number}` : t(activity.practiceGoal ? 'practice' : 'bossBattle');
   const moveCount = puzzle ? t('movesLeft', puzzle.remaining) : t(game.thinking ? 'thinking' : 'yourMove');
   main.className = 'app-main game-layout';
   main.innerHTML = `<section class="board-area">
@@ -361,12 +435,14 @@ function renderGame(focus = '') {
     ${game.result ? resultMarkup() : `
       <h1>${localized(activity,'title')}</h1>
       <p class="instructions">${localized(activity,'instruction')}</p>
-      ${game.promotionMoves ? `<div class="promotion"><p>${t('promote')}</p><div>${game.promotionMoves.map(move => `<button type="button" data-action="promote" data-id="${move.promotion}" aria-label="${t('promoteTo', t(move.promotion))}">${symbols[move.promotion]}</button>`).join('')}</div></div>` : `
+      ${activity.practiceGoal?.captures ? `<p class="practice-score">${t('practiceScore', game.captures.w, activity.practiceGoal.captures)}</p>` : ''}
+      ${game.promotionMoves ? `<div class="promotion"><p>${t('promote')}</p><div>${game.promotionMoves.map(move => `<button type="button" data-action="promote" data-id="${move.promotion}" aria-label="${t('promoteTo', t(move.promotion))}">${pieceArt(move.promotion,'w','promotion-piece')}</button>`).join('')}</div></div>` : `
       <div class="feedback" aria-live="polite"><span aria-hidden="true">✦</span><p>${game.message === 'hintSquares'
         ? t('hintSquares', `<bdi dir="ltr">${game.hint.from}</bdi>`, `<bdi dir="ltr">${game.hint.to}</bdi>`)
         : t(game.message || (puzzle ? 'tapPiece' : 'whitePieces'), puzzle?.level.piece && t(puzzle.level.piece))}</p></div>`}
       <div class="game-tools">
         ${puzzle ? `<button type="button" data-action="hint" class="secondary">✧ ${t('hint')}</button>` : ''}
+        ${activity.lesson ? `<button type="button" data-action="lesson" class="secondary">ⓘ ${t('lessonReview')}</button>` : ''}
         <button type="button" data-action="restart" class="secondary">↻ ${t('restart')}</button>
       </div>
       <p class="form-note round-save">${t(game.saved ? 'roundSaved' : 'roundSaveFailed')}</p>`}
@@ -440,7 +516,7 @@ function playMove(move) {
     if (result.done) return finish({winner:'w'});
     game.message = 'niceMove';
   } else {
-    const outcome = game.board.outcome();
+    const outcome = roundOutcome(game);
     if (outcome) return finish(outcome);
     queueBot();
   }
@@ -463,7 +539,7 @@ function queueBot() {
       game.animate = true;
     }
     game.thinking = false;
-    const end = game.board.outcome();
+    const end = roundOutcome(game);
     if (end) return finish(end);
     game.message = game.board.inCheck() ? 'kingInCheck' : 'yourTurn';
     const square = document.activeElement?.dataset.square;
@@ -520,6 +596,18 @@ document.addEventListener('click', async event => {
   }
   if (!chapters.length) return;
   switch (action) {
+    case 'brand': {
+      const now = performance.now();
+      crestTaps = now - lastCrestTap <= 650 ? crestTaps+1 : 1;
+      lastCrestTap = now;
+      if (crestTaps === 5) {
+        crestTaps = 0;
+        adminPanel.open();
+      } else if (crestTaps === 1 && screen !== 'profiles' && screen !== 'map') {
+        openScreen('map');
+      }
+      break;
+    }
     case 'avatar':
       chosenAvatar = avatars.find(item => item.id === id);
       for (const item of main.querySelectorAll('[data-action="avatar"]')) item.setAttribute('aria-pressed', String(item === button));
@@ -564,6 +652,9 @@ document.addEventListener('click', async event => {
       game.message = game.hint ? 'hintSquares' : 'freshStart';
       if (game.puzzle.level.piece === 'n') game.message = 'knightHint';
       renderGame(game.hint?.from);
+      break;
+    case 'lesson':
+      showLesson(game.activity.lesson);
       break;
     case 'restart':
       startActivity(game.index, true);
@@ -615,6 +706,8 @@ document.addEventListener('submit', event => {
     profileError = 'nicknameRequired';
   } else if (service.get(name)) {
     profileError = 'nicknameTaken';
+  } else if (!service.acceptsName(name)) {
+    profileError = 'nicknameRetired';
   } else {
     chooseProfile(service.create(name, chosenAvatar.id));
     lockPhoneLandscape();
@@ -628,6 +721,7 @@ window.addEventListener('focus', () => service.sync());
 window.addEventListener('storage', event => {
   if (event.key !== stateKey || !chapters.length) return;
   service.refresh();
+  if (reconcileProfile()) return;
   if (screen === 'game') renderHeader();
   else if (!draftName && !creating) render();
 });
@@ -657,12 +751,12 @@ async function boot() {
     return result.json();
   }), loadChess()]);
   chapters = data.chapters;
-  trail = chapters.flatMap((chapter, world) => [...chapter.levels, chapter.boss].map(entry => ({...entry, world})));
   chapters.forEach((chapter, world) => {
-    const entries = trail.filter(entry => entry.world === world);
-    chapter.levels = entries.slice(0,-1);
-    chapter.boss = entries.at(-1);
+    chapter.activities = chapterTrail(chapter).map(entry => ({...entry, world}));
+    chapter.levels = chapter.activities.filter(entry => entry.number);
+    chapter.boss = chapter.activities.at(-1);
   });
+  trail = chapters.flatMap(chapter => chapter.activities);
   render();
   service.sync();
   lockPhoneLandscape();

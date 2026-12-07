@@ -1,11 +1,12 @@
-const CACHE = 'checkmate-trail-6';
+const CACHE = 'checkmate-trail-8';
 const CDN = 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js';
 const FILES = [
   './', './index.html', './styles.css', './app.js', './board-engine.js', './puzzle.js',
   './storage.js', './feedback.js', './language.js', './round.js', './themes.js', './progression.js',
+  './admin-client.js', './admin-panel.js', './curriculum.js', './lessons.js',
   './levels.json', './manifest.webmanifest',
   './assets/fox-meadow.webp', './assets/icon-192.png', './assets/icon-512.png',
-  './assets/chess-1.4.0.mjs', './assets/trail-pieces.woff',
+  './assets/theme-pieces.webp', './assets/chess-1.4.0.mjs', './assets/trail-pieces.woff',
 ];
 
 self.addEventListener('install', event => {

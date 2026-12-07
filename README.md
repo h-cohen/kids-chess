@@ -1,6 +1,6 @@
 # Checkmate Trail
 
-A chess PWA for phones and computers. Phones play in landscape, while computer windows work in either orientation. Children choose a nickname and animal avatar, solve 68 short riddles across five worlds, and earn trophies in five boss battles. The tap-to-move board scales from 4×4 to 8×8. Hebrew is the default. The language button switches between Hebrew and English and remembers the choice in the browser. Pick Normal, Barbie, Pokémon #1, Pokémon #2, or Toy Story from the Themes menu to change the board, pieces, and interface colors. The themes use original palettes and symbols.
+A chess PWA for phones and computers. Phones play in landscape, while computer windows work in either orientation. Children choose a nickname and animal avatar, solve 68 short riddles, play 12 guided practice matches, and earn trophies in five boss battles. The tap-to-move board scales from 4×4 to 8×8. Hebrew is the default. The language button switches between Hebrew and English and remembers the choice in the browser. The Themes menu switches the board colors and illustrated chess pieces. The four themed sets use original artwork.
 
 ## Run locally
 
@@ -14,8 +14,12 @@ Add these files at the root of a GitHub repository and push them to the publishi
 
 ## Rules and progress
 
-Players can skip ahead by up to two puzzles within the current world. Every puzzle in that world must be solved before its boss opens, and the next world opens after the boss is beaten.
+Players can skip ahead by up to two riddles within each group. Practice matches divide the groups and teach specific goals such as two captures, a first promotion, or giving check on a small board. A short bilingual explanation opens the first time each skill or match appears. Use **How to play** to review it. The next world opens after the riddles, practice matches, and boss of the current world are complete. Existing riddle and trophy completions stay credited when new practice matches are added.
 
 Full-board standard games load chess.js 1.4.0 from jsDelivr, with the same version bundled as a fallback. The custom grid engine handles smaller boards and the kingless variants. Mini-chess uses king safety and checkmate with single-step pawns and no castling. The bot mostly chooses from legal moves at random and sometimes favors captures and promotions.
 
-The app sends the four profile fields directly to the configured Apps Script endpoint: `KidName`, `CurrentLevel`, `Stars`, and `CompletedJSON`. It expects a GET response with the list of profiles, and posts one profile object as JSON using `text/plain` to keep the cross-origin request simple. The selected avatar lives in an `avatar_*` entry and each trophy in a `boss_*` entry in `CompletedJSON`. Completed puzzles, stars, and trophies sync through the same profile across devices. Pending updates are saved immediately and retried automatically with backoff when a connection fails. Each move in the current round is stored on the current device, so a reload or offline interruption can be resumed from the trail. Streaks also stay on that device. The service worker caches the app and the curriculum for offline play after the initial load.
+The app sends `KidName`, `CurrentLevel`, `Stars`, and `CompletedJSON` to the configured Apps Script endpoint. The selected avatar, practice completions, and trophies are stored in `CompletedJSON` as `avatar_*`, `practice_*`, and `boss_*` entries. Progress syncs through the same profile across devices. Pending updates are saved immediately and retried automatically. The current round and streak are saved on the current device, so a reload or offline interruption can be resumed from the trail.
+
+## Shared admin
+
+Tap the knight crest five times quickly to open the caretaker’s room. The account list and edits require the server-side admin key. See [Apps Script setup](apps-script/README.md) to connect the room to an existing profile spreadsheet.

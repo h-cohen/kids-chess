@@ -13,6 +13,10 @@ export const avatars = [
 
 export const avatarOf = profile => avatars.find(avatar => profile?.CompletedJSON.includes('avatar_' + avatar.id)) ?? avatars[0];
 const key = name => name.trim().toLowerCase();
+async function profileHash(id) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
+  return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2,'0')).join('');
+}
 export const stateKey = 'checkmate-trail-v1';
 const roundPrefix = 'checkmate-trail-round:';
 const version = () => globalThis.crypto.randomUUID();
@@ -36,10 +40,13 @@ function merge(local, remote, writable) {
   const avatarId = avatar.CompletedJSON.find(id => id.startsWith('avatar_'));
   const completed = new Set([...local.CompletedJSON, ...remote.CompletedJSON]
     .filter(id => !id.startsWith('avatar_') || id === avatarId));
-  const riddleStars = [...completed].filter(id => /^level_\d+_\d+$/.test(id)).length;
+  const localRiddles = new Set(local.CompletedJSON.filter(id => /^level_\d+_\d+$/.test(id)));
+  const remoteRiddles = new Set(remote.CompletedJSON.filter(id => /^level_\d+_\d+$/.test(id)));
+  const remoteOnly = [...remoteRiddles].filter(id => !localRiddles.has(id)).length;
+  const localOnly = [...localRiddles].filter(id => !remoteRiddles.has(id)).length;
   return {
     KidName:remote.KidName, CurrentLevel:Math.max(local.CurrentLevel, remote.CurrentLevel),
-    Stars:Math.max(riddleStars, local.Stars, remote.Stars), CompletedJSON:[...completed],
+    Stars:Math.max(local.Stars + remoteOnly, remote.Stars + localOnly), CompletedJSON:[...completed],
   };
 }
 
@@ -56,6 +63,7 @@ export class StorageService {
     this.retryDelay = 2000;
     this.profiles = new Map();
     this.pending = new Map();
+    this.revisions = new Map();
     this.stats = Object.create(null);
     this.unsavedRounds = new Map();
     this.refresh();
@@ -68,13 +76,20 @@ export class StorageService {
     if (!saved) return;
     this.pending = new Map(Array.isArray(saved.pending) ? saved.pending : []);
     this.stats = Object.assign(Object.create(null), saved.stats);
+    const revisions = new Map(Array.isArray(saved.revisions) ? saved.revisions : []);
+    for (const [id, state] of revisions) {
+      if (state.deleted) this.profiles.delete(id);
+    }
     for (const row of Array.isArray(saved.profiles) ? saved.profiles : []) {
       const other = normalize(row);
       if (!other) continue;
       const id = key(other.KidName);
       const local = this.profiles.get(id);
-      this.profiles.set(id, local ? merge(local, other, false) : other);
+      if (revisions.get(id)?.deleted) continue;
+      const unchanged = revisions.get(id)?.revision === this.revisions.get(id)?.revision;
+      this.profiles.set(id, local && unchanged ? merge(local, other, false) : other);
     }
+    this.revisions = revisions;
   }
 
   list() {
@@ -85,9 +100,17 @@ export class StorageService {
     return name ? this.profiles.get(key(name)) : undefined;
   }
 
+  acceptsName(name) {
+    return !this.revisions.get(key(name))?.deleted;
+  }
+
+  revision(name) {
+    return this.revisions.get(key(name))?.revision;
+  }
+
   persist() {
     try {
-      this.storage.setItem(stateKey, JSON.stringify({profiles:this.list(), pending:[...this.pending], stats:this.stats}));
+      this.storage.setItem(stateKey, JSON.stringify({profiles:this.list(), pending:[...this.pending], stats:this.stats, revisions:[...this.revisions]}));
       this.localError = false;
     } catch {
       this.localError = true;
@@ -127,6 +150,7 @@ export class StorageService {
   create(name, avatar) {
     this.refresh();
     if (this.get(name)) return this.get(name);
+    if (!this.acceptsName(name)) throw new Error('retired');
     const profile = normalize({KidName:name, CurrentLevel:1, Stars:0, CompletedJSON:['avatar_' + avatar]});
     if (!profile) throw new Error('Enter a nickname to play.');
     this.update(profile);
@@ -146,7 +170,7 @@ export class StorageService {
   complete(name, activity, clean) {
     this.refresh();
     const profile = this.get(name);
-    if (profile.CompletedJSON.includes(activity.id)) return false;
+    if (!profile || profile.CompletedJSON.includes(activity.id)) return false;
     const riddle = Number.isInteger(activity.number);
     const updated = {
       ...profile, CurrentLevel:riddle ? Math.max(profile.CurrentLevel, activity.number + 1) : profile.CurrentLevel,
@@ -188,11 +212,49 @@ export class StorageService {
     const profiles = Array.isArray(body) ? body : body.profiles ?? body.data;
     if (!Array.isArray(profiles)) throw new Error('Unexpected profile list');
 
+    await this.mergeCloud(profiles, body.revisions);
+    this.persist();
+
+    while (this.pending.size) {
+      const [id, uploadedVersion] = this.pending.entries().next().value;
+      const profile = this.profiles.get(id);
+      const revision = this.revisions.get(id)?.revision;
+      const response = await this.request(this.endpoint, {
+        method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'},
+        body:JSON.stringify(revision ? {...profile,Revision:revision} : profile), signal:AbortSignal.timeout(7000), keepalive:true,
+      });
+      if (!response.ok) throw new Error('Profile save failed');
+      const reply = await response.json();
+      if (reply == null || reply.error || reply.success === false || reply.ok === false || reply.status === 'error') {
+        throw new Error('Profile save rejected');
+      }
+      this.refresh();
+      if (this.pending.get(id) === uploadedVersion) this.pending.delete(id);
+      this.persist();
+    }
+  }
+
+  async mergeCloud(rows, revisions) {
+    const cloud = new Map(rows.map(normalize).filter(Boolean).map(profile => [key(profile.KidName), profile]));
     this.refresh();
-    for (const row of profiles) {
-      const remote = normalize(row);
-      if (!remote) continue;
-      const id = key(remote.KidName);
+    if (revisions && Object.keys(revisions).length) {
+      const ids = new Set([...this.profiles.keys(), ...cloud.keys(), ...this.revisions.keys()]);
+      const hashes = await Promise.all([...ids].map(async id => [id, await profileHash(id)]));
+      this.refresh();
+      for (const [id, hash] of hashes) {
+        const state = revisions[hash];
+        if (!state || state.revision === this.revisions.get(id)?.revision) continue;
+        this.revisions.set(id, state);
+        this.pending.delete(id);
+        const remote = cloud.get(id);
+        if (remote && !state.deleted) this.profiles.set(id, remote);
+        else this.profiles.delete(id);
+        this.stats[id] = {streak:state.streak ?? 0};
+        this.saveRound(id, null);
+      }
+    }
+    for (const [id, remote] of cloud) {
+      if (this.revisions.get(id)?.deleted) continue;
       const local = this.profiles.get(id);
       if (!local) {
         this.profiles.set(id, remote);
@@ -203,23 +265,6 @@ export class StorageService {
       const missingProgress = merged.CurrentLevel > remote.CurrentLevel || merged.Stars > remote.Stars ||
         merged.CompletedJSON.some(item => !item.startsWith('avatar_') && !remote.CompletedJSON.includes(item));
       if (missingProgress && !this.pending.has(id)) this.pending.set(id, version());
-    }
-    this.persist();
-
-    while (this.pending.size) {
-      const [id, uploadedVersion] = this.pending.entries().next().value;
-      const response = await this.request(this.endpoint, {
-        method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'},
-        body:JSON.stringify(this.profiles.get(id)), signal:AbortSignal.timeout(7000), keepalive:true,
-      });
-      if (!response.ok) throw new Error('Profile save failed');
-      const reply = await response.json();
-      if (reply == null || reply.error || reply.success === false || reply.ok === false || reply.status === 'error') {
-        throw new Error('Profile save rejected');
-      }
-      this.refresh();
-      if (this.pending.get(id) === uploadedVersion) this.pending.delete(id);
-      this.persist();
     }
   }
 }

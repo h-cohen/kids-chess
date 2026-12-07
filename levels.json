@@ -31,7 +31,8 @@
           "he": {
             "title": "גלישה ראשונה",
             "instruction": "החליקו אל הכוכב!"
-          }
+          },
+          "lesson": "rook"
         },
         {
           "boardSize": [
@@ -192,7 +193,8 @@
           "he": {
             "title": "האלכסון הראשון",
             "instruction": "החליקו אל הכוכב!"
-          }
+          },
+          "lesson": "bishop"
         },
         {
           "boardSize": [
@@ -351,12 +353,67 @@
         "he": {
           "title": "דו־קרב הצריח והרץ",
           "instruction": "כדי לנצח, קחו את כל כלי היריב!"
-        }
+        },
+        "lesson": "boss-rook"
       },
       "he": {
         "title": "הצריח והרץ",
         "place": "שביל הצריחים"
-      }
+      },
+      "practice": [
+        {
+          "id": "practice_rook-scrimmage",
+          "after": 4,
+          "boardSize": [
+            4,
+            4
+          ],
+          "mode": "elimination",
+          "title": "Rook scrimmage",
+          "instruction": "Capture two pieces with your rook!",
+          "lesson": "rooks-game",
+          "practiceGoal": {
+            "captures": 2
+          },
+          "he": {
+            "title": "אימון צריח",
+            "instruction": "קחו שני כלים עם הצריח!"
+          },
+          "pieces": {
+            "a1": "wr",
+            "d1": "wp",
+            "a3": "bp",
+            "d4": "br",
+            "b4": "bp"
+          }
+        },
+        {
+          "id": "practice_diagonal-match",
+          "after": 8,
+          "boardSize": [
+            5,
+            5
+          ],
+          "mode": "elimination",
+          "title": "Diagonal match",
+          "instruction": "Use your bishop to capture two pieces!",
+          "lesson": "bishops-game",
+          "practiceGoal": {
+            "captures": 2
+          },
+          "he": {
+            "title": "משחק באלכסון",
+            "instruction": "קחו שני כלים עם הרץ!"
+          },
+          "pieces": {
+            "a1": "wb",
+            "e1": "wp",
+            "c3": "bp",
+            "e5": "bb",
+            "a5": "bp"
+          }
+        }
+      ]
     },
     {
       "id": "knight",
@@ -389,7 +446,8 @@
           "he": {
             "title": "קפיצה ראשונה",
             "instruction": "קפצו אל הכוכב!"
-          }
+          },
+          "lesson": "knight"
         },
         {
           "boardSize": [
@@ -580,7 +638,8 @@
           "he": {
             "title": "המלכה יוצאת לדרך",
             "instruction": "החליקו אל הכוכב!"
-          }
+          },
+          "lesson": "queen"
         },
         {
           "boardSize": [
@@ -774,12 +833,68 @@
         "he": {
           "title": "הנבחרת המלכותית",
           "instruction": "קחו את מלכת היריב או את כל הכלים שלו!"
-        }
+        },
+        "lesson": "boss-knight"
       },
       "he": {
         "title": "הפרש הקופץ והמלכה",
         "place": "עמק הקפיצות"
-      }
+      },
+      "practice": [
+        {
+          "id": "practice_knight-match",
+          "after": 5,
+          "boardSize": [
+            5,
+            5
+          ],
+          "mode": "elimination",
+          "title": "Knight jump match",
+          "instruction": "Jump in and capture two pieces!",
+          "lesson": "knights-game",
+          "practiceGoal": {
+            "captures": 2
+          },
+          "he": {
+            "title": "משחק קפיצות",
+            "instruction": "קפצו וקחו שני כלים!"
+          },
+          "pieces": {
+            "b1": "wn",
+            "e1": "wp",
+            "a3": "bp",
+            "c3": "bp",
+            "e5": "bn"
+          }
+        },
+        {
+          "id": "practice_queen-dash",
+          "after": 10,
+          "boardSize": [
+            5,
+            5
+          ],
+          "mode": "elimination",
+          "title": "Queen dash",
+          "instruction": "Capture two pieces with your squad!",
+          "lesson": "queens-game",
+          "practiceGoal": {
+            "captures": 2
+          },
+          "he": {
+            "title": "המרוץ של המלכה",
+            "instruction": "קחו שני כלים עם הנבחרת!"
+          },
+          "pieces": {
+            "a1": "wq",
+            "e1": "wr",
+            "b2": "wp",
+            "a4": "bp",
+            "c3": "bp",
+            "e5": "bq"
+          }
+        }
+      ]
     },
     {
       "id": "pawn",
@@ -810,7 +925,8 @@
           "he": {
             "title": "צעד אחד קטן",
             "instruction": "הזיזו את החייל אל הכוכב!"
-          }
+          },
+          "lesson": "pawn"
         },
         {
           "boardSize": [
@@ -884,7 +1000,8 @@
           "he": {
             "title": "ביס באלכסון",
             "instruction": "קחו באלכסון את הכלי שעל הכוכב!"
-          }
+          },
+          "lesson": "pawn-capture"
         },
         {
           "boardSize": [
@@ -959,7 +1076,8 @@
           "he": {
             "title": "מלכה נולדת",
             "instruction": "הביאו את החייל לשורה האחרונה והכתירו אותו למלכה!"
-          }
+          },
+          "lesson": "promotion"
         },
         {
           "boardSize": [
@@ -1116,12 +1234,69 @@
         "he": {
           "title": "פריצת החיילים",
           "instruction": "הכתירו חייל לפני היריב, או קחו את כל כליו!"
-        }
+        },
+        "lesson": "boss-pawn"
       },
       "he": {
         "title": "חיילים ומרוץ ההכתרה",
         "place": "שדות החיילים"
-      }
+      },
+      "practice": [
+        {
+          "id": "practice_pawn-patrol",
+          "after": 6,
+          "boardSize": [
+            5,
+            5
+          ],
+          "mode": "elimination",
+          "title": "Pawn patrol",
+          "instruction": "Win the race to two captures!",
+          "lesson": "pawns-game",
+          "practiceGoal": {
+            "captures": 2
+          },
+          "he": {
+            "title": "סיירת החיילים",
+            "instruction": "היו הראשונים לקחת שני כלים!"
+          },
+          "pieces": {
+            "a2": "wp",
+            "b2": "wp",
+            "c2": "wp",
+            "e2": "wp",
+            "b3": "bp",
+            "d3": "bp",
+            "e4": "bp",
+            "b5": "bp"
+          }
+        },
+        {
+          "id": "practice_first-promotion",
+          "after": 10,
+          "boardSize": [
+            5,
+            5
+          ],
+          "mode": "breakthrough",
+          "title": "First to promote",
+          "instruction": "Promote a pawn before Fox does!",
+          "lesson": "promotion-game",
+          "practiceGoal": {},
+          "he": {
+            "title": "הכתרה ראשונה",
+            "instruction": "הכתירו חייל לפני השועל!"
+          },
+          "pieces": {
+            "a3": "wp",
+            "c2": "wp",
+            "d2": "wp",
+            "a5": "bp",
+            "e4": "bp",
+            "c4": "bp"
+          }
+        }
+      ]
     },
     {
       "id": "king",
@@ -1152,7 +1327,8 @@
           "he": {
             "title": "להשמיע אזעקה",
             "instruction": "תנו שח למלך היריב!"
-          }
+          },
+          "lesson": "check"
         },
         {
           "boardSize": [
@@ -1249,7 +1425,8 @@
           "he": {
             "title": "צעד למקום בטוח",
             "instruction": "הזיזו את המלך למשבצת בטוחה!"
-          }
+          },
+          "lesson": "escape"
         },
         {
           "boardSize": [
@@ -1326,7 +1503,8 @@
           "he": {
             "title": "בקצה המצודה",
             "instruction": "תנו מט במהלך אחד!"
-          }
+          },
+          "lesson": "mate"
         },
         {
           "boardSize": [
@@ -1490,12 +1668,88 @@
         "he": {
           "title": "מיני־שחמט",
           "instruction": "תנו מט למלך היריב!"
-        }
+        },
+        "lesson": "boss-king"
       },
       "he": {
         "title": "מגינים על המלך",
         "place": "מצודת המלך"
-      }
+      },
+      "practice": [
+        {
+          "id": "practice_check-race",
+          "after": 4,
+          "boardSize": [
+            5,
+            5
+          ],
+          "mode": "standard",
+          "title": "Sound the alarm",
+          "instruction": "Give check in a short game!",
+          "lesson": "check-game",
+          "practiceGoal": {
+            "check": true
+          },
+          "he": {
+            "title": "האזעקה הראשונה",
+            "instruction": "תנו שח במשחק קצר!"
+          },
+          "pieces": {
+            "a1": "wk",
+            "b2": "wr",
+            "c2": "wp",
+            "e5": "bk",
+            "d4": "bp"
+          }
+        },
+        {
+          "id": "practice_escape-match",
+          "after": 7,
+          "boardSize": [
+            6,
+            6
+          ],
+          "mode": "standard",
+          "title": "Guard the king",
+          "instruction": "Escape check, then put Fox in check!",
+          "lesson": "escape-game",
+          "practiceGoal": {
+            "check": true
+          },
+          "he": {
+            "title": "שומרים על המלך",
+            "instruction": "צאו משח ואז תנו שח לשועל!"
+          },
+          "pieces": {
+            "a1": "wk",
+            "b2": "wr",
+            "a5": "br",
+            "f6": "bk"
+          }
+        },
+        {
+          "id": "practice_mini-mate",
+          "after": 11,
+          "boardSize": [
+            6,
+            6
+          ],
+          "mode": "standard",
+          "title": "Checkmate warm-up",
+          "instruction": "Use your queen and king to give checkmate!",
+          "lesson": "mate-game",
+          "practiceGoal": {},
+          "he": {
+            "title": "חימום למט",
+            "instruction": "תנו מט בעזרת המלכה והמלך!"
+          },
+          "pieces": {
+            "a6": "bk",
+            "c5": "wk",
+            "b4": "wq"
+          }
+        }
+      ]
     },
     {
       "id": "tricks",
@@ -1527,7 +1781,8 @@
           "he": {
             "title": "שניים במהלך אחד",
             "instruction": "תקפו את שני הכלים המסומנים בקפיצת פרש אחת!"
-          }
+          },
+          "lesson": "fork"
         },
         {
           "boardSize": [
@@ -1674,7 +1929,8 @@
           "he": {
             "title": "הפרש מרותק",
             "instruction": "רתקו את הכלי המסומן למלך שמאחוריו!"
-          }
+          },
+          "lesson": "pin"
         },
         {
           "boardSize": [
@@ -1804,7 +2060,8 @@
           "he": {
             "title": "הדלת האחורית",
             "instruction": "תנו מט למלך בשורה האחרונה!"
-          }
+          },
+          "lesson": "backrank"
         },
         {
           "boardSize": [
@@ -1879,12 +2136,87 @@
         "he": {
           "title": "קרב שחמט מלא",
           "instruction": "שחקו על לוח מלא ותנו מט למלך היריב!"
-        }
+        },
+        "lesson": "boss-tricks"
       },
       "he": {
         "title": "תכסיסים: מזלג וריתוק",
         "place": "טירת הכתר"
-      }
+      },
+      "practice": [
+        {
+          "id": "practice_double-trouble",
+          "after": 5,
+          "boardSize": [
+            6,
+            6
+          ],
+          "mode": "standard",
+          "title": "Double trouble",
+          "instruction": "Use your knight to win two captures!",
+          "lesson": "fork-game",
+          "practiceGoal": {
+            "captures": 2
+          },
+          "he": {
+            "title": "צרות כפולות",
+            "instruction": "קחו שני כלים עם הפרש והחברים שלו!"
+          },
+          "pieces": {
+            "a1": "wk",
+            "b1": "wn",
+            "c3": "wp",
+            "d5": "br",
+            "b5": "bn",
+            "f6": "bk"
+          }
+        },
+        {
+          "id": "practice_pin-game",
+          "after": 10,
+          "boardSize": [
+            6,
+            6
+          ],
+          "mode": "standard",
+          "title": "Pin and pounce",
+          "instruction": "Use a pin to take a piece!",
+          "lesson": "pin-game",
+          "practiceGoal": {
+            "captures": 1
+          },
+          "he": {
+            "title": "ריתוק והכאה",
+            "instruction": "רתקו כלי ואז קחו כלי של היריב!"
+          },
+          "pieces": {
+            "a1": "wk",
+            "d2": "wr",
+            "e2": "wp",
+            "d4": "bn",
+            "d6": "bk",
+            "f4": "bp"
+          }
+        },
+        {
+          "id": "practice_big-board-warmup",
+          "after": 14,
+          "boardSize": [
+            8,
+            8
+          ],
+          "mode": "standard",
+          "title": "Big board warm-up",
+          "instruction": "Give checkmate with only a few pieces!",
+          "lesson": "big-board",
+          "practiceGoal": {},
+          "he": {
+            "title": "חימום על הלוח הגדול",
+            "instruction": "תנו מט על הלוח הגדול עם מעט כלים!"
+          },
+          "fen": "7k/7p/5K2/6Q1/8/8/8/8 w - - 0 1"
+        }
+      ]
     }
   ]
 }

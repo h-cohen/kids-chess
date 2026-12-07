@@ -99,3 +99,41 @@ test('two open tabs preserve each other’s puzzle completions', async () => {
   assert.equal(reader.get('Tilly').Stars, 2);
   assert.equal(reader.streak('Tilly'), 2);
 });
+
+test('a shared admin reset replaces older offline stars, streak and round data', async () => {
+  const storage = memoryStorage();
+  const hash = await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tilly'));
+  const key = Buffer.from(hash).toString('hex');
+  const seeded = new StorageService(() => {}, {storage, request:async () => { throw new Error('offline'); }});
+  seeded.create('Tilly', 'owl');
+  seeded.complete('Tilly', {id:'level_1_1',number:1}, true);
+  seeded.saveRound('Tilly', {id:'level_1_2',moves:[]});
+  await seeded.sync();
+  const reset = {KidName:'Tilly', CurrentLevel:1, Stars:0, CompletedJSON:['avatar_fox']};
+  const restored = new StorageService(() => {}, {storage, request:async (_url, options) => {
+    assert.equal(options.method, undefined, 'stale progress must never be re-uploaded');
+    return Response.json({profiles:[reset], revisions:{[key]:{revision:'reset',streak:2}}});
+  }});
+  await restored.sync();
+  assert.deepEqual(restored.get('Tilly'), reset);
+  assert.equal(restored.streak('Tilly'), 2);
+  assert.equal(restored.getRound('Tilly'), null);
+  assert.equal(restored.pending.size, 0);
+});
+
+test('a server deletion hides the profile and cancels its pending uploads', async () => {
+  const storage = memoryStorage();
+  const offline = new StorageService(() => {}, {storage, request:async () => { throw new Error('offline'); }});
+  offline.create('Tilly','fox');
+  await offline.sync();
+  const hash = await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tilly'));
+  const id = Buffer.from(hash).toString('hex');
+  const online = new StorageService(() => {}, {storage, request:async (_url, options) => {
+    assert.equal(options.method, undefined);
+    return Response.json({profiles:[], revisions:{[id]:{revision:'removed',deleted:true}}});
+  }});
+  await online.sync();
+  assert.equal(online.get('Tilly'), undefined);
+  assert.equal(online.pending.size, 0);
+  assert.equal(online.acceptsName('Tilly'), false);
+});

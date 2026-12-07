@@ -405,3 +405,130 @@ progress::-moz-progress-bar { background: #785de0; border-radius: inherit; }
   .rotate-message h1 { font-size: 2rem; }
   .rotate-message p { color: var(--muted); font-weight: 700; }
 }
+
+#admin-panel {
+  width: min(920px, 94vw);
+  max-height: 92svh;
+  overflow: auto;
+  padding: clamp(14px,3vw,26px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 20px 66px #18142b52;
+}
+#admin-panel::backdrop { background: #1b193895; }
+.admin-header, .admin-progress-head { display: flex; align-items: start; justify-content: space-between; gap: 9px; }
+.admin-header h2 { font-size: clamp(1.35rem,3vw,2rem); }
+.admin-header p { margin-top: 5px; font-size: .86rem; color: var(--muted); }
+.admin-notice { min-height: 1.3rem; margin-block: 6px; color: var(--theme-ink); font-size: .85rem; font-weight: 800; }
+.admin-login { display: grid; gap: 7px; max-width: 350px; }
+#admin-panel input:not([type="checkbox"]), #admin-panel select {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid #ded9e8;
+  border-radius: 9px;
+  padding-inline: 8px;
+  background: #fcfbfe;
+  color: var(--ink);
+  font: inherit;
+}
+.admin-workspace { display: grid; grid-template-columns: minmax(150px,1fr) minmax(0,3fr); gap: 14px; }
+.admin-workspace h3 { margin: 3px 0 8px; font-size: .93rem; }
+.admin-players ul { display: grid; list-style: none; margin: 0; padding: 0; gap: 4px; max-height: 30svh; overflow: auto; }
+.admin-players li button {
+  width: 100%; min-height: 39px; display: flex; align-items: center; gap: 5px;
+  border: 1px solid var(--line); border-radius: 8px; padding-inline: 6px;
+  background: var(--paper); text-align: start;
+}
+.admin-players li button[aria-pressed="true"] { border-color: var(--violet); background: var(--theme-pale); }
+.admin-players bdi { overflow-wrap: anywhere; }
+.admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; }
+.admin-actions .primary { width: auto; }
+.admin-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+.admin-fields label, .admin-confirm label, .admin-login label { display: grid; gap: 3px; font-size: .81rem; font-weight: 800; }
+.admin-progress-head { align-items: center; margin-block: 8px 5px; }
+.admin-groups { display: grid; gap: 5px; }
+.admin-groups details { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.admin-groups summary { cursor: pointer; font-size: .85rem; font-weight: 800; }
+.admin-stages { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; margin-top: 6px; }
+.admin-stages label { display: flex; align-items: center; gap: 5px; min-height: 30px; font-size: .8rem; }
+.admin-stages input { accent-color: var(--violet); margin: 0; }
+.admin-danger { color: #8c2944; border-color: #e8c3cd; }
+.admin-confirm { margin-top: 10px; padding: 8px; border: 1px solid #e8c3cd; border-radius: 8px; }
+.admin-confirm input { margin-block: 2px 7px; }
+@media (max-width: 620px) {
+  .admin-workspace { grid-template-columns: minmax(125px,1fr) minmax(0,2.25fr); gap: 8px; }
+  .admin-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .admin-stages { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 430px) {
+  .admin-workspace { grid-template-columns: minmax(0,1fr); }
+}
+
+.stage-groups { display: grid; gap: 7px; }
+.practice-tile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  text-align: start;
+  border: 1px solid #c9dace;
+  border-radius: 10px;
+  background: #e9f5ec;
+  color: #214d3c;
+  min-height: 53px;
+}
+.practice-tile:disabled { background: #f5f7f4; border-color: #e2e9e4; color: #51635a; }
+.practice-tile b, .practice-tile small { display: block; }
+.practice-tile b { font-size: .84rem; }
+.practice-tile small { font-size: .67rem; }
+.practice-tile small:first-child { font-weight: 800; }
+.practice-icon {
+  display: grid; place-items: center; flex: 0 0 34px; height: 34px;
+  border-radius: 9px; background: #d8ede0; color: #245741; font: 21px "Trail Pieces", serif;
+}
+.practice-done .practice-icon { background: #cde8d4; }
+.practice-score { margin-top: 5px; color: var(--theme-ink); font-weight: 800; font-size: .8rem; }
+#lesson-dialog {
+  width: min(440px, 91vw);
+  max-height: 90svh;
+  overflow: auto;
+  padding: clamp(15px,4vw,26px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 20px 70px #1a153656;
+}
+#lesson-dialog::backdrop { background: #1b193875; }
+.lesson-heading { display: flex; gap: 12px; align-items: center; }
+.lesson-heading h2 { margin-top: 4px; font-size: 1.5rem; }
+.lesson-piece {
+  display: grid; place-items: center; flex: 0 0 46px; height: 46px; border-radius: 11px;
+  color: var(--board-edge); background: var(--theme-pale); font: 29px/1 "Trail Pieces", serif;
+}
+#lesson-dialog p { margin-block: 10px 15px; color: var(--muted); line-height: 1.45; }
+
+[data-theme="barbie"], [data-palette="barbie"] { --sprite-row: 0; }
+[data-theme="pokemon-1"], [data-palette="pokemon-1"] { --sprite-row: 1; }
+[data-theme="pokemon-2"], [data-palette="pokemon-2"] { --sprite-row: 2; }
+[data-theme="toy-story"], [data-palette="toy-story"] { --sprite-row: 3; }
+[data-theme]:not([data-theme="normal"]) :is(.piece,.promotion-piece,.lesson-piece),
+.theme-swatch:not([data-palette="normal"]) .theme-preview {
+  background-image: url("./assets/theme-pieces.webp");
+  background-repeat: no-repeat;
+  background-size: 1200% 400%;
+  background-position: calc(var(--piece-col) * 100% / 11) calc(var(--sprite-row) * 100% / 3);
+  color: transparent;
+  -webkit-text-stroke: 0;
+  filter: none;
+}
+[data-theme]:not([data-theme="normal"]) .piece {
+  width: 94%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.promotion button { display: grid; place-items: center; padding: 2px; }
+.promotion-piece, .theme-preview { display: grid; place-items: center; width: 30px; height: 29px; }
+.theme-preview { font: 23px/1 "Trail Pieces", serif; }

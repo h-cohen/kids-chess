@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createRound, playRoundMove } from '../round.js';
+import { createRound, playRoundMove, roundOutcome } from '../round.js';
 
 const {chapters} = JSON.parse(await readFile(new URL('../levels.json', import.meta.url)));
 
@@ -34,4 +34,16 @@ test('a checkpoint with an invalid move starts a fresh round', () => {
   const restored = createRound(activity, 0, {id:activity.id,moves:[{from:'a1',to:'b2'}]});
   assert.equal(restored.board.get('a1'), 'wr');
   assert.equal(restored.moves.length, 0);
+});
+
+test('a practice capture target ends a game before elimination and survives a reload', () => {
+  const activity = chapters[0].practice[0];
+  const game = createRound(activity, 0);
+  assert.ok(playRoundMove(game, {from:'a1',to:'a3'}).accepted);
+  assert.equal(roundOutcome(game), null);
+  assert.ok(playRoundMove(game, {from:'b4',to:'b3'}).accepted);
+  assert.ok(playRoundMove(game, {from:'a3',to:'b3'}).accepted);
+  assert.deepEqual(roundOutcome(game), {winner:'w',reason:'practice'});
+  const restored = createRound(activity, 0, {id:activity.id,moves:game.moves});
+  assert.deepEqual(roundOutcome(restored), {winner:'w',reason:'practice'});
 });
