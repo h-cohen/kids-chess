@@ -1,4 +1,9 @@
 const lessons = {
+  'basic-ii-1':['הכאה בטוחה','A safe capture','חפשו כלי של השועל שאף כלי אחר לא שומר עליו. אם נגמרו התורות, מי שלקח יותר כלים מנצח.','Look for one of Fox’s pieces that has no defender. If turns run out, the side with more captures wins.','r'],
+  'basic-ii-2':['מתכננים שתי הכאות','Plan your captures','בדקו מה השועל יכול לקחת בתור הבא. הפרש יכול לקפוץ מעל כלים ולאיים על שניים בבת אחת.','Check what Fox could capture next. Your knight can jump over pieces and threaten two at once.','n'],
+  'basic-ii-3':['מרוץ לקצה','Race to the far edge','חייל שמגיע לקצה הרחוק זוכה להכתרה. חפשו דרך פנויה והסתכלו גם על החיילים של השועל.','A pawn promotes when it reaches the far edge. Find a clear path and watch Fox’s pawns too.','p'],
+  'basic-ii-4':['קודם מגינים','Keep your king safe','אם המלך שלך בשח, חייבים להציל אותו. אחרי שהסכנה חלפה, חפשו מהלך שנותן שח לשועל.','If your king is in check, make it safe. Once the danger has passed, look for a move that checks Fox.','k'],
+  'basic-ii-5':['בודקים לפני שלוקחים','Look before you capture','עכשיו אפשר לנצח בהכאות או במט. לפני שלוקחים כלי, בדקו שהמלך שלכם נשאר בטוח.','You can win by captures or by checkmate. Before you take a piece, make sure your king stays safe.','q'],
   rook:['צריח','The rook','הצריח נע בקווים ישרים, לאורך השורה או הטור. כלי אחר חוסם את הדרך.','The rook slides in a straight line, across or up and down. It stops at other pieces.','r'],
   bishop:['רץ','The bishop','הרץ נע באלכסון ונשאר תמיד על אותו צבע משבצת.','The bishop slides diagonally. It always stays on the same color square.','b'],
   knight:['פרש','The knight','הפרש קופץ שתי משבצות בכיוון אחד ואחת הצידה. הוא יכול לקפוץ מעל כלים.','The knight jumps two squares one way and one to the side. It can jump over other pieces.','n'],

@@ -1,0 +1,307 @@
+{
+  "groups": [
+    {
+      "id": "basic-ii-group-1",
+      "title": "First Captures",
+      "place": "4×4 boards",
+      "he": {
+        "title": "הכאות ראשונות",
+        "place": "לוחות 4×4"
+      },
+      "icon": "♜",
+      "tone": "mint",
+      "warmup": {
+        "id": "basic_ii_warmup_1",
+        "warmup": true,
+        "title": "The safe rook capture",
+        "instruction": "Take the knight without getting caught!",
+        "he": {
+          "title": "הכאה בטוחה עם צריח",
+          "instruction": "קחו את הפרש בלי להסתכן!"
+        },
+        "boardSize": [
+          4,
+          4
+        ],
+        "mode": "puzzle",
+        "pieces": {
+          "a1": "wr",
+          "a3": "bn",
+          "b1": "wp",
+          "d3": "bp"
+        },
+        "goal": {
+          "type": "capture",
+          "target": "a3"
+        },
+        "lesson": "basic-ii-1",
+        "moves": 1,
+        "piece": "r",
+        "safe": true
+      },
+      "matches": [
+        {"id":"basic_ii_match_1","matchNumber":1,"boardSize":[4,4],"mode":"elimination","pieces":{"b1":"wb","a1":"wn","d2":"wp","b2":"wp","d1":"wp","d4":"bb","a4":"bn","a3":"bp","d3":"bp","c4":"bp"},"title":"Mini-match 1","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 1","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_2","matchNumber":2,"boardSize":[4,4],"mode":"elimination","pieces":{"b1":"wr","a1":"wr","d1":"wp","c1":"wp","a2":"wp","b3":"br","a4":"br","c4":"bp","d3":"bp","c3":"bp"},"title":"Mini-match 2","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 2","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_3","matchNumber":3,"boardSize":[4,4],"mode":"elimination","pieces":{"a1":"wr","b1":"wb","a2":"wp","c1":"wp","b2":"wp","b4":"br","a3":"bb","d3":"bp","c4":"bp","b3":"bp"},"title":"Mini-match 3","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 3","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_4","matchNumber":4,"boardSize":[4,4],"mode":"elimination","pieces":{"b1":"wr","c2":"wb","b2":"wp","a2":"wp","d1":"wp","c4":"br","b3":"bb","d3":"bp","a4":"bp","d4":"bp"},"title":"Mini-match 4","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 4","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_5","matchNumber":5,"boardSize":[4,4],"mode":"elimination","pieces":{"c2":"wr","a1":"wr","b2":"wp","d2":"wp","a2":"wp","c4":"br","d4":"br","b4":"bp","c3":"bp","a4":"bp"},"title":"Mini-match 5","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 5","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_6","matchNumber":6,"boardSize":[4,4],"mode":"elimination","pieces":{"b1":"wr","a2":"wr","d1":"wp","b2":"wp","d2":"wp","c4":"br","b3":"br","d3":"bp","a4":"bp","d4":"bp"},"title":"Mini-match 6","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 6","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_7","matchNumber":7,"boardSize":[4,4],"mode":"elimination","pieces":{"b2":"wr","a1":"wb","c2":"wp","a2":"wp","d2":"wp","b3":"br","d3":"bb","b4":"bp","c3":"bp","a4":"bp"},"title":"Mini-match 7","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 7","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_8","matchNumber":8,"boardSize":[4,4],"mode":"elimination","pieces":{"c2":"wb","d1":"wn","b2":"wp","a1":"wp","d2":"wp","c3":"bb","b4":"bn","b3":"bp","a3":"bp","c4":"bp"},"title":"Mini-match 8","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 8","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_9","matchNumber":9,"boardSize":[4,4],"mode":"elimination","pieces":{"b2":"wr","d2":"wb","b1":"wp","c1":"wp","a2":"wp","d4":"br","a4":"bb","b3":"bp","d3":"bp","c4":"bp"},"title":"Mini-match 9","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 9","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_10","matchNumber":10,"boardSize":[4,4],"mode":"elimination","pieces":{"b2":"wr","a2":"wr","a1":"wp","d1":"wp","d2":"wp","b4":"br","c4":"br","d4":"bp","d3":"bp","b3":"bp"},"title":"Mini-match 10","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 10","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_11","matchNumber":11,"boardSize":[4,4],"mode":"elimination","pieces":{"c2":"wr","b2":"wr","c1":"wp","d1":"wp","a1":"wp","a4":"br","d4":"br","a3":"bp","b4":"bp","d3":"bp"},"title":"Mini-match 11","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 11","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_12","matchNumber":12,"boardSize":[4,4],"mode":"elimination","pieces":{"c1":"wr","a2":"wb","a1":"wp","b1":"wp","d1":"wp","b3":"br","a3":"bb","c3":"bp","b4":"bp","c4":"bp"},"title":"Mini-match 12","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 12","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_13","matchNumber":13,"boardSize":[4,4],"mode":"elimination","pieces":{"c1":"wb","c2":"wn","a1":"wp","a2":"wp","d1":"wp","a3":"bb","b3":"bn","a4":"bp","b4":"bp","c4":"bp"},"title":"Mini-match 13","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 13","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_14","matchNumber":14,"boardSize":[4,4],"mode":"elimination","pieces":{"a1":"wb","d1":"wn","d2":"wp","b1":"wp","a2":"wp","b3":"bb","d3":"bn","c3":"bp","c4":"bp","a3":"bp"},"title":"Mini-match 14","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 14","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_15","matchNumber":15,"boardSize":[4,4],"mode":"elimination","pieces":{"b1":"wr","a2":"wr","d1":"wp","c1":"wp","d2":"wp","c3":"br","d4":"br","a3":"bp","b3":"bp","d3":"bp"},"title":"Mini-match 15","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 15","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_16","matchNumber":16,"boardSize":[4,4],"mode":"elimination","pieces":{"c2":"wr","b2":"wb","b1":"wp","c1":"wp","d1":"wp","c3":"br","a4":"bb","b4":"bp","b3":"bp","c4":"bp"},"title":"Mini-match 16","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 16","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_17","matchNumber":17,"boardSize":[4,4],"mode":"elimination","pieces":{"c1":"wr","b2":"wb","d2":"wp","c2":"wp","b1":"wp","d3":"br","c3":"bb","b3":"bp","a3":"bp","b4":"bp"},"title":"Mini-match 17","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 17","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_18","matchNumber":18,"boardSize":[4,4],"mode":"elimination","pieces":{"d1":"wb","d2":"wn","a2":"wp","a1":"wp","b1":"wp","b4":"bb","a4":"bn","c3":"bp","b3":"bp","d3":"bp"},"title":"Mini-match 18","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 18","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_19","matchNumber":19,"boardSize":[4,4],"mode":"elimination","pieces":{"d1":"wr","a1":"wn","a2":"wp","c2":"wp","c1":"wp","d4":"br","d3":"bn","b3":"bp","b4":"bp","a3":"bp"},"title":"Mini-match 19","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 19","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92},
+        {"id":"basic_ii_match_20","matchNumber":20,"boardSize":[4,4],"mode":"elimination","pieces":{"b1":"wr","b2":"wr","d1":"wp","a2":"wp","c1":"wp","c4":"br","d4":"br","b4":"bp","d3":"bp","b3":"bp"},"title":"Mini-match 20","instruction":"Capture two pieces to win!","he":{"title":"מיני־משחק 20","instruction":"קחו שני כלים כדי לנצח!"},"practiceGoal":{"captures":2,"turns":10},"botRandom":0.92}
+      ]
+    },
+    {
+      "id": "basic-ii-group-2",
+      "title": "Jump and Trade",
+      "place": "4×4 and 5×5 boards",
+      "he": {
+        "title": "קפיצות והחלפות",
+        "place": "לוחות 4×4 ו־5×5"
+      },
+      "icon": "♞",
+      "tone": "lilac",
+      "warmup": {
+        "id": "basic_ii_warmup_2",
+        "warmup": true,
+        "title": "One jump, two attacks",
+        "instruction": "Attack both marked pieces with your knight!",
+        "he": {
+          "title": "קפיצה אחת, שני איומים",
+          "instruction": "תקפו את שני הכלים המסומנים עם הפרש!"
+        },
+        "boardSize": [
+          5,
+          5
+        ],
+        "mode": "puzzle",
+        "pieces": {
+          "b1": "wn",
+          "b5": "br",
+          "d5": "bq",
+          "a2": "wp"
+        },
+        "goal": {
+          "type": "fork",
+          "targets": [
+            "b5",
+            "d5"
+          ]
+        },
+        "lesson": "basic-ii-2",
+        "moves": 1,
+        "piece": "n"
+      },
+      "matches": [
+        {"id":"basic_ii_match_21","matchNumber":21,"boardSize":[4,4],"mode":"elimination","pieces":{"a1":"wb","c1":"wn","b1":"wn","a2":"wp","d1":"wp","a3":"bb","c3":"bn","c4":"bn","a4":"bp","d4":"bp"},"title":"Mini-match 21","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 21","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_22","matchNumber":22,"boardSize":[4,4],"mode":"elimination","pieces":{"a1":"wr","b2":"wn","b1":"wn","a2":"wp","c1":"wp","b3":"br","b4":"bn","d4":"bn","d3":"bp","a3":"bp"},"title":"Mini-match 22","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 22","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_23","matchNumber":23,"boardSize":[4,4],"mode":"elimination","pieces":{"d1":"wr","d2":"wn","c2":"wn","b2":"wp","b1":"wp","d4":"br","c4":"bn","b4":"bn","a4":"bp","b3":"bp"},"title":"Mini-match 23","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 23","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_24","matchNumber":24,"boardSize":[4,4],"mode":"elimination","pieces":{"a1":"wr","b1":"wn","c1":"wb","d2":"wp","a2":"wp","c3":"br","d3":"bn","b4":"bb","b3":"bp","d4":"bp"},"title":"Mini-match 24","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 24","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_25","matchNumber":25,"boardSize":[4,4],"mode":"elimination","pieces":{"b2":"wr","a2":"wn","b1":"wn","d1":"wp","a1":"wp","d3":"br","b3":"bn","c3":"bn","a4":"bp","c4":"bp"},"title":"Mini-match 25","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 25","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_26","matchNumber":26,"boardSize":[4,4],"mode":"elimination","pieces":{"c2":"wr","d1":"wn","d2":"wn","a2":"wp","b2":"wp","c3":"br","b4":"bn","d4":"bn","c4":"bp","b3":"bp"},"title":"Mini-match 26","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 26","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_27","matchNumber":27,"boardSize":[4,4],"mode":"elimination","pieces":{"b1":"wb","c1":"wn","c2":"wn","a1":"wp","b2":"wp","d4":"bb","b4":"bn","d3":"bn","a3":"bp","c3":"bp"},"title":"Mini-match 27","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 27","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_28","matchNumber":28,"boardSize":[4,4],"mode":"elimination","pieces":{"d2":"wr","a2":"wn","b1":"wb","a1":"wp","c1":"wp","b4":"br","d3":"bn","b3":"bb","a3":"bp","c3":"bp"},"title":"Mini-match 28","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 28","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_29","matchNumber":29,"boardSize":[4,4],"mode":"elimination","pieces":{"b2":"wq","a1":"wn","b1":"wb","a2":"wp","c1":"wp","b3":"bq","d4":"bn","c4":"bb","b4":"bp","c3":"bp"},"title":"Mini-match 29","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 29","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_30","matchNumber":30,"boardSize":[4,4],"mode":"elimination","pieces":{"b2":"wq","c1":"wn","c2":"wb","a2":"wp","a1":"wp","a3":"bq","c3":"bn","b3":"bb","b4":"bp","c4":"bp"},"title":"Mini-match 30","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 30","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_31","matchNumber":31,"boardSize":[5,5],"mode":"elimination","pieces":{"b2":"wb","e1":"wn","b3":"wn","e2":"wp","b1":"wp","d5":"bb","d3":"bn","b4":"bn","e3":"bp","c3":"bp"},"title":"Mini-match 31","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 31","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_32","matchNumber":32,"boardSize":[5,5],"mode":"elimination","pieces":{"d1":"wr","b1":"wb","d2":"wn","e1":"wp","e3":"wp","a3":"wp","d5":"br","b5":"bb","b4":"bn","c4":"bp","d4":"bp","c3":"bp"},"title":"Mini-match 32","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 32","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_33","matchNumber":33,"boardSize":[5,5],"mode":"elimination","pieces":{"a1":"wq","e1":"wn","b1":"wb","d3":"wp","a3":"wp","b4":"bq","a5":"bn","c5":"bb","d4":"bp","c4":"bp"},"title":"Mini-match 33","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 33","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_34","matchNumber":34,"boardSize":[5,5],"mode":"elimination","pieces":{"e1":"wr","b1":"wn","e3":"wb","c2":"wp","a1":"wp","a5":"br","a4":"bn","b3":"bb","d3":"bp","b5":"bp"},"title":"Mini-match 34","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 34","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_35","matchNumber":35,"boardSize":[5,5],"mode":"elimination","pieces":{"b1":"wr","a1":"wb","c2":"wn","a2":"wp","a3":"wp","d2":"wp","a4":"br","c3":"bb","d5":"bn","b3":"bp","d4":"bp","e5":"bp"},"title":"Mini-match 35","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 35","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_36","matchNumber":36,"boardSize":[5,5],"mode":"elimination","pieces":{"e3":"wr","d2":"wn","b2":"wn","d3":"wp","b3":"wp","c5":"br","c3":"bn","d4":"bn","a3":"bp","a5":"bp"},"title":"Mini-match 36","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 36","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_37","matchNumber":37,"boardSize":[5,5],"mode":"elimination","pieces":{"b1":"wr","e1":"wn","c3":"wn","d2":"wp","a1":"wp","d4":"br","e3":"bn","b3":"bn","b5":"bp","a4":"bp"},"title":"Mini-match 37","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 37","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_38","matchNumber":38,"boardSize":[5,5],"mode":"elimination","pieces":{"a2":"wr","e2":"wb","d1":"wn","c1":"wp","c3":"wp","e3":"wp","e5":"br","b4":"bb","d4":"bn","c4":"bp","d5":"bp","a4":"bp"},"title":"Mini-match 38","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 38","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_39","matchNumber":39,"boardSize":[5,5],"mode":"elimination","pieces":{"a3":"wr","c2":"wn","e2":"wb","e3":"wp","c3":"wp","a4":"br","d3":"bn","b3":"bb","c4":"bp","e5":"bp"},"title":"Mini-match 39","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 39","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8},
+        {"id":"basic_ii_match_40","matchNumber":40,"boardSize":[5,5],"mode":"elimination","pieces":{"c3":"wq","b2":"wn","c1":"wb","d1":"wp","e1":"wp","a3":"bq","e4":"bn","a4":"bb","b3":"bp","b4":"bp"},"title":"Mini-match 40","instruction":"Be the first to capture three pieces!","he":{"title":"מיני־משחק 40","instruction":"היו הראשונים לקחת שלושה כלים!"},"practiceGoal":{"captures":3,"turns":13},"botRandom":0.8}
+      ]
+    },
+    {
+      "id": "basic-ii-group-3",
+      "title": "Promotion Races",
+      "place": "5×5 boards",
+      "he": {
+        "title": "מרוצי הכתרה",
+        "place": "לוחות 5×5"
+      },
+      "icon": "♟",
+      "tone": "peach",
+      "warmup": {
+        "id": "basic_ii_warmup_3",
+        "warmup": true,
+        "title": "Two steps to a crown",
+        "instruction": "Promote your pawn in two moves!",
+        "he": {
+          "title": "שני צעדים לכתר",
+          "instruction": "הכתירו את החייל בשני מהלכים!"
+        },
+        "boardSize": [
+          5,
+          5
+        ],
+        "mode": "puzzle",
+        "pieces": {
+          "b3": "wp",
+          "d4": "bp",
+          "a3": "wr"
+        },
+        "goal": {
+          "type": "promotion"
+        },
+        "lesson": "basic-ii-3",
+        "moves": 2,
+        "piece": "p"
+      },
+      "matches": [
+        {"id":"basic_ii_match_41","matchNumber":41,"boardSize":[5,5],"mode":"breakthrough","pieces":{"a1":"wb","d2":"wn","b2":"wp","e2":"wp","d3":"wp","c3":"wp","b4":"bb","e4":"bn","a5":"bp","b5":"bp","d4":"bp","a4":"bp"},"title":"Mini-match 41","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 41","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_42","matchNumber":42,"boardSize":[5,5],"mode":"breakthrough","pieces":{"b1":"wr","c2":"wp","c3":"wp","e3":"wp","a2":"wp","d5":"br","a5":"bp","b5":"bp","c5":"bp","d3":"bp"},"title":"Mini-match 42","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 42","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_43","matchNumber":43,"boardSize":[5,5],"mode":"breakthrough","pieces":{"e3":"wb","c1":"wn","a2":"wp","e2":"wp","d2":"wp","a3":"wp","a5":"bb","b4":"bn","e5":"bp","b5":"bp","c5":"bp","e4":"bp"},"title":"Mini-match 43","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 43","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_44","matchNumber":44,"boardSize":[5,5],"mode":"breakthrough","pieces":{"b1":"wr","c2":"wp","d1":"wp","c1":"wp","a2":"wp","a4":"br","d3":"bp","b5":"bp","d4":"bp","d5":"bp"},"title":"Mini-match 44","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 44","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_45","matchNumber":45,"boardSize":[5,5],"mode":"breakthrough","pieces":{"e3":"wr","a3":"wp","b1":"wp","c3":"wp","c2":"wp","a5":"br","b4":"bp","b3":"bp","a4":"bp","e4":"bp"},"title":"Mini-match 45","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 45","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_46","matchNumber":46,"boardSize":[5,5],"mode":"breakthrough","pieces":{"a3":"wr","a1":"wp","a2":"wp","c2":"wp","d2":"wp","e3":"br","d4":"bp","c4":"bp","e5":"bp","a5":"bp"},"title":"Mini-match 46","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 46","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_47","matchNumber":47,"boardSize":[5,5],"mode":"breakthrough","pieces":{"c3":"wn","c2":"wn","a3":"wp","e1":"wp","b2":"wp","d2":"wp","d3":"bn","b4":"bn","e3":"bp","a5":"bp","d4":"bp","c5":"bp"},"title":"Mini-match 47","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 47","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_48","matchNumber":48,"boardSize":[5,5],"mode":"breakthrough","pieces":{"d3":"wr","d1":"wp","a3":"wp","b2":"wp","c1":"wp","d5":"br","d4":"bp","e4":"bp","e5":"bp","b5":"bp"},"title":"Mini-match 48","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 48","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_49","matchNumber":49,"boardSize":[5,5],"mode":"breakthrough","pieces":{"d2":"wr","a2":"wb","d1":"wp","e1":"wp","b3":"wp","c2":"wp","d4":"br","c5":"bb","e4":"bp","b5":"bp","c3":"bp","e3":"bp"},"title":"Mini-match 49","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 49","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_50","matchNumber":50,"boardSize":[5,5],"mode":"breakthrough","pieces":{"b3":"wn","d2":"wp","c1":"wp","b1":"wp","c3":"wp","a4":"bn","d3":"bp","b5":"bp","a3":"bp","d4":"bp"},"title":"Mini-match 50","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 50","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_51","matchNumber":51,"boardSize":[5,5],"mode":"breakthrough","pieces":{"c1":"wr","b3":"wp","e1":"wp","a2":"wp","e3":"wp","a3":"br","c4":"bp","a4":"bp","b4":"bp","e4":"bp"},"title":"Mini-match 51","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 51","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_52","matchNumber":52,"boardSize":[5,5],"mode":"breakthrough","pieces":{"d2":"wb","b2":"wn","b3":"wp","e3":"wp","d1":"wp","a3":"wp","b4":"bb","a4":"bn","b5":"bp","e4":"bp","c3":"bp","d3":"bp"},"title":"Mini-match 52","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 52","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_53","matchNumber":53,"boardSize":[5,5],"mode":"breakthrough","pieces":{"c2":"wr","e1":"wp","a2":"wp","c3":"wp","b2":"wp","a4":"br","e4":"bp","b5":"bp","b4":"bp","d3":"bp"},"title":"Mini-match 53","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 53","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_54","matchNumber":54,"boardSize":[5,5],"mode":"breakthrough","pieces":{"c1":"wn","e1":"wp","c3":"wp","b1":"wp","a1":"wp","d4":"bn","a5":"bp","a3":"bp","b3":"bp","c4":"bp"},"title":"Mini-match 54","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 54","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_55","matchNumber":55,"boardSize":[5,5],"mode":"breakthrough","pieces":{"e3":"wr","a3":"wp","d1":"wp","e2":"wp","e1":"wp","a5":"br","d5":"bp","b3":"bp","b4":"bp","a4":"bp"},"title":"Mini-match 55","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 55","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_56","matchNumber":56,"boardSize":[5,5],"mode":"breakthrough","pieces":{"e2":"wb","d3":"wn","a3":"wp","e1":"wp","c1":"wp","b2":"wp","c3":"bb","a5":"bn","d5":"bp","e3":"bp","c4":"bp","b3":"bp"},"title":"Mini-match 56","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 56","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_57","matchNumber":57,"boardSize":[5,5],"mode":"breakthrough","pieces":{"d1":"wr","d3":"wb","b1":"wp","a3":"wp","d2":"wp","b3":"wp","e4":"br","b4":"bb","a5":"bp","d4":"bp","c4":"bp","b5":"bp"},"title":"Mini-match 57","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 57","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_58","matchNumber":58,"boardSize":[5,5],"mode":"breakthrough","pieces":{"e3":"wn","c3":"wp","a1":"wp","d2":"wp","b2":"wp","e5":"bn","b4":"bp","b5":"bp","d4":"bp","b3":"bp"},"title":"Mini-match 58","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 58","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_59","matchNumber":59,"boardSize":[5,5],"mode":"breakthrough","pieces":{"b3":"wn","b2":"wn","d1":"wp","c2":"wp","d3":"wp","a1":"wp","c4":"bn","e3":"bn","a5":"bp","a4":"bp","c5":"bp","d4":"bp"},"title":"Mini-match 59","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 59","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7},
+        {"id":"basic_ii_match_60","matchNumber":60,"boardSize":[5,5],"mode":"breakthrough","pieces":{"d1":"wr","d3":"wb","a2":"wp","b1":"wp","e3":"wp","c1":"wp","a3":"br","d5":"bb","a4":"bp","b3":"bp","a5":"bp","b5":"bp"},"title":"Mini-match 60","instruction":"Promote a pawn before Fox!","he":{"title":"מיני־משחק 60","instruction":"הכתירו חייל לפני השועל!"},"practiceGoal":{"turns":14},"botRandom":0.7}
+      ]
+    },
+    {
+      "id": "basic-ii-group-4",
+      "title": "The King’s Guard",
+      "place": "5×5 boards",
+      "he": {
+        "title": "משמר המלך",
+        "place": "לוחות 5×5"
+      },
+      "icon": "♚",
+      "tone": "sky",
+      "warmup": {
+        "id": "basic_ii_warmup_4",
+        "warmup": true,
+        "title": "Shield the king",
+        "instruction": "Block the check with your rook!",
+        "he": {
+          "title": "מגן למלך",
+          "instruction": "חסמו את השח בעזרת הצריח!"
+        },
+        "boardSize": [
+          5,
+          5
+        ],
+        "mode": "standard",
+        "pieces": {
+          "a1": "wk",
+          "a4": "br",
+          "e5": "bk",
+          "b2": "wr"
+        },
+        "goal": {
+          "type": "escape",
+          "escape": "block"
+        },
+        "lesson": "basic-ii-4",
+        "moves": 1
+      },
+      "matches": [
+        {"id":"basic_ii_match_61","matchNumber":61,"boardSize":[5,5],"mode":"standard","pieces":{"c1":"wk","c3":"wr","c2":"wn","e2":"wp","d1":"wp","e1":"wp","e5":"bk","d3":"br","c4":"bn","e4":"bp","a4":"bp","a3":"bp"},"title":"Mini-match 61","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 61","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_62","matchNumber":62,"boardSize":[5,5],"mode":"standard","pieces":{"a1":"wk","c1":"wr","e1":"wb","b3":"wp","c2":"wp","d1":"wp","d5":"bk","d3":"br","a3":"bb","c3":"bp","e5":"bp","e4":"bp"},"title":"Mini-match 62","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 62","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_63","matchNumber":63,"boardSize":[5,5],"mode":"standard","pieces":{"e1":"wk","a2":"wr","d3":"wb","c3":"wp","a3":"wp","c2":"wp","e5":"bk","b4":"br","d5":"bb","b3":"bp","b5":"bp","c5":"bp"},"title":"Mini-match 63","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 63","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_64","matchNumber":64,"boardSize":[5,5],"mode":"standard","pieces":{"b1":"wk","a2":"wq","d2":"wr","e1":"wb","b3":"wp","c3":"wp","e5":"bk","b5":"bq","e3":"br","a3":"bb","d3":"bp","b4":"bp"},"title":"Mini-match 64","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 64","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_65","matchNumber":65,"boardSize":[5,5],"mode":"standard","pieces":{"e1":"wk","a2":"wr","c2":"wn","d1":"wp","d2":"wp","c3":"wp","e5":"bk","d5":"br","b3":"bn","b5":"bp","c4":"bp","d3":"bp"},"title":"Mini-match 65","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 65","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_66","matchNumber":66,"boardSize":[5,5],"mode":"standard","pieces":{"a1":"wk","e3":"wr","c2":"wb","e2":"wp","d1":"wp","c3":"wp","a5":"bk","d3":"br","b5":"bb","b3":"bp","e4":"bp","e5":"bp"},"title":"Mini-match 66","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 66","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_67","matchNumber":67,"boardSize":[5,5],"mode":"standard","pieces":{"d1":"wk","b3":"wr","c2":"wn","c1":"wp","e3":"wp","e2":"wp","a5":"bk","b4":"br","c4":"bn","d4":"bp","c3":"bp","a4":"bp"},"title":"Mini-match 67","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 67","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_68","matchNumber":68,"boardSize":[5,5],"mode":"standard","pieces":{"a1":"wk","a2":"wq","d3":"wr","c2":"wb","b2":"wp","b3":"wp","a5":"bk","a4":"bq","c5":"br","b4":"bb","a3":"bp","c3":"bp"},"title":"Mini-match 68","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 68","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_69","matchNumber":69,"boardSize":[5,5],"mode":"standard","pieces":{"b1":"wk","d3":"wr","d2":"wb","b3":"wp","e2":"wp","e1":"wp","e5":"bk","b5":"br","d4":"bb","e4":"bp","a3":"bp","b4":"bp"},"title":"Mini-match 69","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 69","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_70","matchNumber":70,"boardSize":[5,5],"mode":"standard","pieces":{"b1":"wk","a2":"wr","a1":"wb","e2":"wp","b3":"wp","d2":"wp","d5":"bk","a4":"br","b5":"bb","c5":"bp","e4":"bp","c3":"bp"},"title":"Mini-match 70","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 70","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_71","matchNumber":71,"boardSize":[5,5],"mode":"standard","pieces":{"d1":"wk","b2":"wr","c2":"wb","e2":"wp","b3":"wp","e3":"wp","e5":"bk","a5":"br","a3":"bb","d5":"bp","b4":"bp","c5":"bp"},"title":"Mini-match 71","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 71","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_72","matchNumber":72,"boardSize":[5,5],"mode":"standard","pieces":{"c1":"wk","a1":"wr","a3":"wb","e1":"wp","d3":"wp","d2":"wp","b5":"bk","e3":"br","d4":"bb","b4":"bp","b3":"bp","c5":"bp"},"title":"Mini-match 72","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 72","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_73","matchNumber":73,"boardSize":[5,5],"mode":"standard","pieces":{"b1":"wk","e2":"wq","e1":"wr","c2":"wb","d1":"wp","c3":"wp","b5":"bk","e4":"bq","c4":"br","b3":"bb","a5":"bp","d3":"bp"},"title":"Mini-match 73","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 73","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_74","matchNumber":74,"boardSize":[5,5],"mode":"standard","pieces":{"d1":"wk","e2":"wr","b1":"wb","c3":"wp","a3":"wp","c1":"wp","a5":"bk","b5":"br","d3":"bb","b3":"bp","a4":"bp","c5":"bp"},"title":"Mini-match 74","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 74","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_75","matchNumber":75,"boardSize":[5,5],"mode":"standard","pieces":{"b1":"wk","b2":"wr","d1":"wn","e3":"wp","c3":"wp","d3":"wp","a5":"bk","e5":"br","b5":"bn","d5":"bp","b3":"bp","a4":"bp"},"title":"Mini-match 75","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 75","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_76","matchNumber":76,"boardSize":[5,5],"mode":"standard","pieces":{"e1":"wk","b2":"wr","a2":"wb","c1":"wp","d1":"wp","d2":"wp","e5":"bk","c5":"br","a5":"bb","c4":"bp","b3":"bp","a4":"bp"},"title":"Mini-match 76","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 76","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_77","matchNumber":77,"boardSize":[5,5],"mode":"standard","pieces":{"c1":"wk","e1":"wq","b3":"wn","a3":"wp","e2":"wp","d2":"wp","d5":"bk","a5":"bq","e5":"bn","e4":"bp","c3":"bp","b4":"bp"},"title":"Mini-match 77","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 77","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_78","matchNumber":78,"boardSize":[5,5],"mode":"standard","pieces":{"c1":"wk","b2":"wr","c2":"wn","a3":"wp","e3":"wp","e1":"wp","c5":"bk","a5":"br","e4":"bn","d5":"bp","d3":"bp","b3":"bp"},"title":"Mini-match 78","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 78","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_79","matchNumber":79,"boardSize":[5,5],"mode":"standard","pieces":{"b1":"wk","c2":"wr","c1":"wb","b3":"wp","a2":"wp","d1":"wp","b5":"bk","d4":"br","c5":"bb","c3":"bp","d3":"bp","a3":"bp"},"title":"Mini-match 79","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 79","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58},
+        {"id":"basic_ii_match_80","matchNumber":80,"boardSize":[5,5],"mode":"standard","pieces":{"a1":"wk","d1":"wr","e1":"wn","c1":"wp","e3":"wp","c3":"wp","a5":"bk","c5":"br","e5":"bn","c4":"bp","b3":"bp","e4":"bp"},"title":"Mini-match 80","instruction":"Protect your king and put Fox in check!","he":{"title":"מיני־משחק 80","instruction":"שמרו על המלך ותנו שח לשועל!"},"practiceGoal":{"check":true,"turns":14},"botRandom":0.58}
+      ]
+    },
+    {
+      "id": "basic-ii-group-5",
+      "title": "Mini-Chess Tactics",
+      "place": "5×5 boards",
+      "he": {
+        "title": "תכסיסים במיני־שחמט",
+        "place": "לוחות 5×5"
+      },
+      "icon": "♛",
+      "tone": "gold",
+      "warmup": {
+        "id": "basic_ii_warmup_5",
+        "warmup": true,
+        "title": "Mate in the corner",
+        "instruction": "Give checkmate with your queen!",
+        "he": {
+          "title": "מט בפינה",
+          "instruction": "תנו מט בעזרת המלכה!"
+        },
+        "boardSize": [
+          5,
+          5
+        ],
+        "mode": "standard",
+        "pieces": {
+          "a5": "bk",
+          "c4": "wk",
+          "b3": "wq"
+        },
+        "goal": {
+          "type": "mate"
+        },
+        "lesson": "basic-ii-5",
+        "moves": 1
+      },
+      "matches": [
+        {"id":"basic_ii_match_81","matchNumber":81,"boardSize":[5,5],"mode":"standard","pieces":{"e1":"wk","c2":"wq","e2":"wr","b1":"wb","c1":"wn","a1":"wp","d2":"wp","c3":"wp","c5":"bk","a5":"bq","b5":"br","d5":"bb","b4":"bn","c4":"bp","d4":"bp","e4":"bp"},"title":"Mini-match 81","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 81","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_82","matchNumber":82,"boardSize":[5,5],"mode":"standard","pieces":{"b1":"wk","b2":"wq","c2":"wn","e3":"wb","d1":"wp","e2":"wp","c1":"wp","b5":"bk","b4":"bq","c5":"bn","d3":"bb","a5":"bp","a4":"bp","e5":"bp"},"title":"Mini-match 82","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 82","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_83","matchNumber":83,"boardSize":[5,5],"mode":"standard","pieces":{"b1":"wk","c1":"wr","a1":"wb","a3":"wn","c2":"wp","b3":"wp","c3":"wp","a5":"bk","c5":"br","b4":"bb","d3":"bn","d4":"bp","e3":"bp","e5":"bp"},"title":"Mini-match 83","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 83","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_84","matchNumber":84,"boardSize":[5,5],"mode":"standard","pieces":{"d1":"wk","c3":"wq","b3":"wn","b1":"wb","d3":"wp","d2":"wp","a2":"wp","d5":"bk","b4":"bq","e5":"bn","e4":"bb","a4":"bp","c5":"bp","a3":"bp"},"title":"Mini-match 84","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 84","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_85","matchNumber":85,"boardSize":[5,5],"mode":"standard","pieces":{"a1":"wk","b1":"wq","e2":"wr","a2":"wb","a3":"wn","d2":"wp","c3":"wp","d1":"wp","a5":"bk","d4":"bq","c4":"br","c5":"bb","e4":"bn","e3":"bp","b3":"bp","d5":"bp"},"title":"Mini-match 85","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 85","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_86","matchNumber":86,"boardSize":[5,5],"mode":"standard","pieces":{"b1":"wk","a1":"wq","d3":"wr","c2":"wb","e2":"wn","c1":"wp","a2":"wp","e1":"wp","e5":"bk","d4":"bq","d5":"br","b5":"bb","e4":"bn","b4":"bp","c3":"bp","c5":"bp"},"title":"Mini-match 86","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 86","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_87","matchNumber":87,"boardSize":[5,5],"mode":"standard","pieces":{"a1":"wk","c1":"wq","e2":"wr","d2":"wn","c3":"wp","b3":"wp","a2":"wp","d5":"bk","a3":"bq","b4":"br","e4":"bn","a4":"bp","c5":"bp","b5":"bp"},"title":"Mini-match 87","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 87","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_88","matchNumber":88,"boardSize":[5,5],"mode":"standard","pieces":{"a1":"wk","d3":"wq","e2":"wr","b2":"wb","c2":"wn","a3":"wp","e1":"wp","d2":"wp","c5":"bk","d4":"bq","e4":"br","c4":"bb","b5":"bn","b3":"bp","c3":"bp","e5":"bp"},"title":"Mini-match 88","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 88","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_89","matchNumber":89,"boardSize":[5,5],"mode":"standard","pieces":{"d1":"wk","a1":"wq","c2":"wr","b2":"wb","d2":"wn","e2":"wp","a2":"wp","b3":"wp","a5":"bk","d4":"bq","e3":"br","d3":"bb","e5":"bn","d5":"bp","b5":"bp","c3":"bp"},"title":"Mini-match 89","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 89","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_90","matchNumber":90,"boardSize":[5,5],"mode":"standard","pieces":{"b1":"wk","d2":"wq","a1":"wr","d1":"wb","e1":"wn","b3":"wp","b2":"wp","c2":"wp","b5":"bk","a5":"bq","a4":"br","d5":"bb","d3":"bn","a3":"bp","e4":"bp","e3":"bp"},"title":"Mini-match 90","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 90","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_91","matchNumber":91,"boardSize":[5,5],"mode":"standard","pieces":{"e1":"wk","a3":"wq","c3":"wr","e2":"wn","d2":"wp","a1":"wp","e3":"wp","e5":"bk","e4":"bq","c4":"br","b3":"bn","a5":"bp","c5":"bp","d3":"bp"},"title":"Mini-match 91","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 91","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_92","matchNumber":92,"boardSize":[5,5],"mode":"standard","pieces":{"b1":"wk","a3":"wr","b3":"wb","e1":"wn","b2":"wp","d1":"wp","e2":"wp","b5":"bk","d5":"br","c4":"bb","e4":"bn","c5":"bp","d4":"bp","a4":"bp"},"title":"Mini-match 92","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 92","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_93","matchNumber":93,"boardSize":[5,5],"mode":"standard","pieces":{"e1":"wk","a1":"wq","b2":"wr","c3":"wb","b3":"wn","d3":"wp","e3":"wp","e2":"wp","b5":"bk","c4":"bq","a3":"br","e5":"bb","d5":"bn","d4":"bp","c5":"bp","b4":"bp"},"title":"Mini-match 93","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 93","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_94","matchNumber":94,"boardSize":[5,5],"mode":"standard","pieces":{"e1":"wk","b1":"wq","a1":"wr","d2":"wb","c2":"wn","d3":"wp","b2":"wp","a2":"wp","c5":"bk","a4":"bq","b3":"br","c4":"bb","e3":"bn","b5":"bp","d5":"bp","b4":"bp"},"title":"Mini-match 94","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 94","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_95","matchNumber":95,"boardSize":[5,5],"mode":"standard","pieces":{"d1":"wk","e1":"wr","a3":"wb","b2":"wn","c2":"wp","b3":"wp","a2":"wp","b5":"bk","a5":"br","d3":"bb","e5":"bn","d4":"bp","c5":"bp","a4":"bp"},"title":"Mini-match 95","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 95","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_96","matchNumber":96,"boardSize":[5,5],"mode":"standard","pieces":{"c1":"wk","e2":"wr","a3":"wb","d3":"wn","a2":"wp","a1":"wp","c2":"wp","a5":"bk","e4":"br","c5":"bb","e3":"bn","d4":"bp","c4":"bp","b4":"bp"},"title":"Mini-match 96","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 96","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_97","matchNumber":97,"boardSize":[5,5],"mode":"standard","pieces":{"b1":"wk","d1":"wr","e3":"wb","d3":"wn","c1":"wp","e1":"wp","a2":"wp","a5":"bk","d4":"br","c4":"bb","b5":"bn","e5":"bp","a4":"bp","c3":"bp"},"title":"Mini-match 97","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 97","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_98","matchNumber":98,"boardSize":[5,5],"mode":"standard","pieces":{"c1":"wk","c3":"wq","e2":"wn","c2":"wb","d3":"wp","b3":"wp","e1":"wp","d5":"bk","b4":"bq","b5":"bn","e5":"bb","e3":"bp","e4":"bp","a4":"bp"},"title":"Mini-match 98","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 98","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_99","matchNumber":99,"boardSize":[5,5],"mode":"standard","pieces":{"d1":"wk","c3":"wr","c1":"wb","b1":"wn","b3":"wp","a1":"wp","e2":"wp","d5":"bk","c4":"br","c5":"bb","d4":"bn","b5":"bp","e3":"bp","a4":"bp"},"title":"Mini-match 99","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 99","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46},
+        {"id":"basic_ii_match_100","matchNumber":100,"boardSize":[5,5],"mode":"standard","pieces":{"d1":"wk","c2":"wr","b1":"wb","e1":"wn","e3":"wp","c1":"wp","a3":"wp","b5":"bk","d5":"br","a4":"bb","c5":"bn","e5":"bp","b3":"bp","d3":"bp"},"title":"Mini-match 100","instruction":"Capture three pieces or checkmate Fox!","he":{"title":"מיני־משחק 100","instruction":"קחו שלושה כלים או תנו מט לשועל!"},"practiceGoal":{"captures":3,"turns":16},"botRandom":0.46}
+      ]
+    }
+  ]
+}

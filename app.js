@@ -7,7 +7,7 @@ import { createRound, playRoundMove, roundOutcome } from './round.js';
 import { themes, themeById } from './themes.js';
 import { canPlay } from './progression.js';
 import { AdminPanel } from './admin-panel.js';
-import { chapterTrail } from './curriculum.js';
+import { prepareCourse } from './curriculum.js';
 import { lessonText } from './lessons.js';
 
 const main = document.querySelector('#main');
@@ -20,6 +20,8 @@ const symbols = {p:'♟', n:'♞', b:'♝', r:'♜', q:'♛', k:'♚'};
 const files = 'abcdefgh';
 let chapters = [];
 let trail = [];
+let courses = [];
+let courseId = 'basic';
 let screen = 'profiles';
 let worldIndex = 0;
 let activeName;
@@ -99,7 +101,7 @@ const service = new StorageService(status => {
 
 const adminPanel = new AdminPanel(document.querySelector('#admin-panel'), {
   language:() => language,
-  chapters:() => chapters,
+  chapters:() => courses.flatMap(course => course.chapters),
   onChange:async () => {
     await service.running;
     await service.sync();
@@ -131,6 +133,7 @@ const pieceArt = (type, color, extra = '') => {
 };
 const firstOpen = () => trail.findIndex(activity => !completed(activity.id));
 const isOpen = index => canPlay(trail, index, new Set(currentProfile()?.CompletedJSON));
+const coursePreference = name => 'checkmate-course:' + name.trim().toLowerCase();
 
 function renderHeader() {
   const person = currentProfile();
@@ -155,7 +158,8 @@ function renderNavigation() {
 
 function hero(isWelcome) {
   const person = currentProfile();
-  const finished = trail.filter(activity => activity.number && completed(activity.id)).length;
+  const counted = trail.filter(activity => activity.number || activity.matchNumber);
+  const finished = counted.filter(activity => completed(activity.id)).length;
   return `<section class="hero-side" aria-label="${t(isWelcome ? 'welcome' : 'yourAdventure')}">
     <div class="hero">
       <img src="./assets/fox-meadow.webp" alt="" class="hero-art">
@@ -169,14 +173,14 @@ function hero(isWelcome) {
       <span><b>5</b> ${t('worldCount')}</span><span><b>68</b> ${t('riddleCount')}</span><span><b>5</b> ${t('battleCount')}</span></div>` :
     `<div class="progress-card">
       <span class="progress-symbol" aria-hidden="true">★</span>
-      <div><p><b>${t('trailProgress')}</b><bdi dir="ltr">${finished} / 68</bdi></p>
-      <progress max="68" value="${finished}" aria-label="${t('riddlesComplete')}"></progress></div>
+      <div><p><b>${t('trailProgress')}</b><bdi dir="ltr">${finished} / ${counted.length}</bdi></p>
+      <progress max="${counted.length}" value="${finished}" aria-label="${t(courseId === 'basic-ii' ? 'matchCount' : 'riddlesComplete')}"></progress></div>
     </div>`}
   </section>`;
 }
 
 function resumeMarkup() {
-  const saved = service.getRound(activeName);
+  const saved = service.getRound(activeName, courseId);
   const index = trail.findIndex(activity => activity.id === saved?.id);
   if (index === -1 || !saved.moves?.length || !isOpen(index)) return '';
   return `<button type="button" class="resume-button" data-action="play" data-index="${index}">
@@ -210,8 +214,63 @@ function renderProfiles() {
   </section>`;
 }
 
+function coursePicker() {
+  return `<div class="course-picker" role="group" aria-label="${t('courseChoice')}">
+    ${courses.map(course => `<button type="button" data-action="course" data-id="${course.id}" aria-pressed="${course.id === courseId}">
+      ${t(course.id === 'basic' ? 'basicCourse' : 'basicIICourse')}</button>`).join('')}
+  </div>`;
+}
+
+function worldHeading(chapter) {
+  const advanced = courseId === 'basic-ii';
+  return `<div class="world-nav">
+      <span class="eyebrow">${t(advanced ? 'group' : 'world', worldIndex+1, chapters.length)}</span>
+      <div class="world-arrows" aria-label="${t('browseWorlds')}">
+        <button type="button" data-action="world" data-index="${worldIndex-1}" aria-label="${t(advanced ? 'previousGroup' : 'prevWorld')}" ${worldIndex ? '' : 'disabled'}><span dir="ltr">${previous()}</span></button>
+        <button type="button" data-action="world" data-index="${worldIndex+1}" aria-label="${t(advanced ? 'nextGroup' : 'nextWorld')}" ${worldIndex < chapters.length-1 ? '' : 'disabled'}><span dir="ltr">${nextArrow()}</span></button>
+      </div>
+    </div>
+    <div class="world-heading ${chapter.tone}">
+      <span class="world-icon" aria-hidden="true">${chapter.icon}</span>
+      <div><p>${localized(chapter,'place')}</p><h2>${localized(chapter,'title')}</h2></div>
+    </div>`;
+}
+
+function renderBasicII(chapter) {
+  const warmupIndex = trail.indexOf(chapter.warmup);
+  const warmupDone = completed(chapter.warmup.id);
+  const next = firstOpen();
+  const solved = chapter.matches.filter(match => completed(match.id)).length;
+  const matches = chapter.matches.map(match => {
+    const index = trail.indexOf(match);
+    const done = completed(match.id);
+    const open = isOpen(index);
+    return `<button type="button" class="level ${done ? 'done' : index === next ? 'current' : open ? 'available' : ''}"
+      data-action="play" data-index="${index}" ${open ? '' : 'disabled'}
+      aria-label="${t('courseMatch',match.matchNumber)}${done ? `, ${t('completed')}` : open ? '' : `, ${t('locked')}`}">
+      <span>${match.matchNumber}</span><span class="level-mark" aria-hidden="true">${done ? '✓' : index === next ? (language === 'he' ? '◀' : '▶') : '·'}</span>
+    </button>`;
+  }).join('');
+  main.className = 'app-main dashboard';
+  main.innerHTML = hero(false) + `<section class="panel world-panel">
+    ${coursePicker()}${resumeMarkup()}${worldHeading(chapter)}
+    <button type="button" class="practice-tile warmup-tile ${warmupDone ? 'practice-done' : ''}"
+      data-action="play" data-index="${warmupIndex}" ${isOpen(warmupIndex) ? '' : 'disabled'}>
+      <span class="practice-icon" aria-hidden="true">✦</span>
+      <span><small>${t('warmup')}</small><b>${localized(chapter.warmup,'title')}</b>
+      <small>${t(warmupDone ? 'completed' : isOpen(warmupIndex) ? 'readyToPlay' : 'warmupLocked')}</small></span>
+      <span class="boss-arrow" dir="ltr" aria-hidden="true">${warmupDone ? '✓' : isOpen(warmupIndex) ? nextArrow() : '🔒'}</span>
+    </button>
+    <div class="riddle-heading"><b>${t('matchCount')}</b><span>${t('matchesPlayed', `<bdi dir="ltr">${solved} / ${chapter.matches.length}</bdi>`)}</span></div>
+    <div class="level-grid course-grid">${matches}</div>
+    <p class="form-note">${t('courseSkip')}</p>
+    <p class="form-note" data-sync-status role="status">${t(syncStatus)}</p>
+  </section>`;
+}
+
 function renderMap() {
   const chapter = chapters[worldIndex];
+  if (chapter.warmup) return renderBasicII(chapter);
   const chapterCount = chapter.levels.filter(level => completed(level.id)).length;
   const next = firstOpen();
   const renderLevel = level => {
@@ -246,18 +305,7 @@ function renderMap() {
   const bossIndex = trail.indexOf(chapter.boss);
   main.className = 'app-main dashboard';
   main.innerHTML = hero(false) + `<section class="panel world-panel">
-    ${resumeMarkup()}
-    <div class="world-nav">
-      <span class="eyebrow">${t('world', worldIndex+1, chapters.length)}</span>
-      <div class="world-arrows" aria-label="${t('browseWorlds')}">
-        <button type="button" data-action="world" data-index="${worldIndex-1}" aria-label="${t('prevWorld')}" ${worldIndex ? '' : 'disabled'}><span dir="ltr">${previous()}</span></button>
-        <button type="button" data-action="world" data-index="${worldIndex+1}" aria-label="${t('nextWorld')}" ${worldIndex < chapters.length-1 ? '' : 'disabled'}><span dir="ltr">${nextArrow()}</span></button>
-      </div>
-    </div>
-    <div class="world-heading ${chapter.tone}">
-      <span class="world-icon" aria-hidden="true">${chapter.icon}</span>
-      <div><p>${localized(chapter,'place')}</p><h2>${localized(chapter,'title')}</h2></div>
-    </div>
+    ${coursePicker()}${resumeMarkup()}${worldHeading(chapter)}
     <div class="riddle-heading"><b>${t('riddles')}</b><span>${t('solved', `<bdi dir="ltr">${chapterCount} / ${chapter.levels.length}</bdi>`)}</span></div>
     <div class="stage-groups">${groups.join('')}</div>
     <p class="form-note">${t('skipRule')}</p>
@@ -274,7 +322,7 @@ function renderTrophies() {
   main.className = 'app-main dashboard';
   main.innerHTML = hero(false) + `<section class="panel trophy-panel">
     <span class="eyebrow">${t('trophyShelf')}</span><h2>${t('yourTrophies')}</h2>
-    <ul>${chapters.map(chapter => {
+    <ul>${courses[0].chapters.map(chapter => {
       const {boss} = chapter;
       return `<li class="${completed(boss.id) ? 'earned' : ''}"><span aria-hidden="true">🏆</span>
       <div><b>${localized(boss,'title')}</b><small>${completed(boss.id) ? t('trophyEarned') : localized(chapter,'place')}</small></div></li>`;
@@ -294,12 +342,22 @@ function openScreen(next) {
   window.scrollTo(0,0);
 }
 
+function selectCourse(id) {
+  const course = courses.find(item => item.id === id) ?? courses[0];
+  courseId = course.id;
+  chapters = course.chapters;
+  trail = course.trail;
+  worldIndex = (trail[firstOpen()] ?? trail.at(-1)).world;
+}
+
 function chooseProfile(profile) {
   activeName = profile.KidName;
   creating = false;
   draftName = '';
   profileError = '';
-  worldIndex = (trail[firstOpen()] ?? trail.at(-1)).world;
+  let preference;
+  try { preference = localStorage.getItem(coursePreference(activeName)); } catch {}
+  selectCourse(preference);
   openScreen('map');
 }
 
@@ -307,7 +365,7 @@ function startActivity(index, restart = false) {
   if (!currentProfile() || !trail[index] || !isOpen(index)) return;
   clearTimeout(botTimer);
   const activity = trail[index];
-  game = createRound(activity, index, restart ? null : service.getRound(activeName));
+  game = createRound(activity, index, restart ? null : service.getRound(activeName,courseId));
   game.revision = service.revision(activeName);
   game.focusSquare = game.board.entries().find(([,piece]) => piece[0] === 'w')?.[0] ?? 'a1';
   worldIndex = activity.world;
@@ -342,7 +400,7 @@ function showLesson(id) {
 
 function saveGame() {
   const {activity,moves,clean} = game;
-  game.saved = service.saveRound(activeName, {id:activity.id,moves,clean});
+  game.saved = service.saveRound(activeName, {id:activity.id,moves,clean}, courseId);
 }
 
 function annotation(square) {
@@ -406,14 +464,14 @@ function resultMarkup() {
   const {result, activity, index} = game;
   if (!result) return '';
   const win = result.winner === 'w';
-  const isPuzzle = Boolean(activity.number);
+  const isPuzzle = Boolean(game.puzzle);
   const isPractice = Boolean(activity.practiceGoal);
   const next = trail.findIndex((entry, candidate) => candidate > index && !completed(entry.id) && isOpen(candidate));
   const title = t(win ? isPuzzle ? 'riddleSolved' : isPractice ? 'practiceDone' : 'trophyEarned' : result.winner ? 'goodGame' : 'draw');
   return `<section class="result" aria-live="polite">
     <div class="result-symbol" aria-hidden="true">${win ? isPuzzle ? '★' : isPractice ? '✓' : '🏆' : '✦'}</div>
     <h2>${title}</h2>
-    <p>${t(win ? isPuzzle ? (game.newAward ? 'starAdded' : 'solvedAgain') : isPractice ? 'practiceWellDone' : 'trophyAdded' : 'nextRound')}</p>
+    <p>${t(win ? isPuzzle ? (activity.warmup ? 'warmupCleared' : game.newAward ? 'starAdded' : 'solvedAgain') : isPractice ? 'practiceWellDone' : 'trophyAdded' : 'nextRound')}</p>
     ${win ? `<button type="button" class="primary" data-action="${next >= 0 ? 'play' : 'map'}" data-index="${next}">${t(next >= 0 ? 'keepGoing' : 'backToTrail')} <span aria-hidden="true">${forward()}</span></button>`
       : `<button type="button" class="primary" data-action="restart">${t('playAgain')} ↻</button>`}
   </section>`;
@@ -422,8 +480,11 @@ function resultMarkup() {
 function renderGame(focus = '') {
   const {activity, board, puzzle} = game;
   if (focus) game.focusSquare = focus;
-  const mode = puzzle ? `${t('riddle')} ${activity.number}` : t(activity.practiceGoal ? 'practice' : 'bossBattle');
+  const mode = activity.warmup ? t('warmup') : activity.matchNumber ? t('courseMatch',activity.matchNumber)
+    : puzzle ? `${t('riddle')} ${activity.number}` : t(activity.practiceGoal ? 'practice' : 'bossBattle');
   const moveCount = puzzle ? t('movesLeft', puzzle.remaining) : t(game.thinking ? 'thinking' : 'yourMove');
+  const goal = activity.practiceGoal;
+  const pace = goal?.turns ? t('turnsLeft', goal.turns - Math.ceil(game.moves.length / 2)) : '';
   main.className = 'app-main game-layout';
   main.innerHTML = `<section class="board-area">
     <button type="button" class="back" data-action="map"><span dir="ltr">${previous()}</span> <span>${t('backToTrail')}</span></button>
@@ -435,7 +496,7 @@ function renderGame(focus = '') {
     ${game.result ? resultMarkup() : `
       <h1>${localized(activity,'title')}</h1>
       <p class="instructions">${localized(activity,'instruction')}</p>
-      ${activity.practiceGoal?.captures ? `<p class="practice-score">${t('practiceScore', game.captures.w, activity.practiceGoal.captures)}</p>` : ''}
+      ${goal?.captures || pace ? `<p class="practice-score">${[goal.captures && t('practiceScore', game.captures.w, goal.captures),pace].filter(Boolean).join(' · ')}</p>` : ''}
       ${game.promotionMoves ? `<div class="promotion"><p>${t('promote')}</p><div>${game.promotionMoves.map(move => `<button type="button" data-action="promote" data-id="${move.promotion}" aria-label="${t('promoteTo', t(move.promotion))}">${pieceArt(move.promotion,'w','promotion-piece')}</button>`).join('')}</div></div>` : `
       <div class="feedback" aria-live="polite"><span aria-hidden="true">✦</span><p>${game.message === 'hintSquares'
         ? t('hintSquares', `<bdi dir="ltr">${game.hint.from}</bdi>`, `<bdi dir="ltr">${game.hint.to}</bdi>`)
@@ -465,7 +526,7 @@ function badMove(square) {
   game.message = game.activity.safe ? 'staySafe' : game.puzzle ? 'tryAgain' : 'tryDot';
   if (game.puzzle && !completed(game.activity.id)) {
     game.clean = false;
-    service.breakStreak(activeName);
+    if (game.activity.number) service.breakStreak(activeName);
     saveGame();
     renderHeader();
   }
@@ -556,7 +617,7 @@ function finish(result) {
     sound('win', audio);
     celebrate(document.querySelector('#confetti'));
   }
-  if (!service.localError) service.saveRound(activeName, null);
+  if (!service.localError) service.saveRound(activeName, null, courseId);
   render();
   main.querySelector('.result button')?.focus({preventScroll:true});
 }
@@ -638,6 +699,13 @@ document.addEventListener('click', async event => {
     case 'world':
       worldIndex = Number(index);
       renderMap();
+      break;
+    case 'course':
+      if (!currentProfile()) break;
+      selectCourse(id);
+      try { localStorage.setItem(coursePreference(activeName), courseId); } catch {}
+      renderMap();
+      main.querySelector('.course-picker [aria-pressed="true"]')?.focus({preventScroll:true});
       break;
     case 'play':
       startActivity(Number(index));
@@ -746,17 +814,13 @@ async function loadChess() {
 }
 
 async function boot() {
-  const [data] = await Promise.all([fetch('./levels.json').then(result => {
+  const load = url => fetch(url).then(result => {
     if (!result.ok) throw new Error('Curriculum unavailable');
     return result.json();
-  }), loadChess()]);
-  chapters = data.chapters;
-  chapters.forEach((chapter, world) => {
-    chapter.activities = chapterTrail(chapter).map(entry => ({...entry, world}));
-    chapter.levels = chapter.activities.filter(entry => entry.number);
-    chapter.boss = chapter.activities.at(-1);
   });
-  trail = chapters.flatMap(chapter => chapter.activities);
+  const [basic, basicII] = await Promise.all([load('./levels.json'), load('./basic-ii.json'), loadChess()]);
+  courses = [prepareCourse('basic', basic.chapters), prepareCourse('basic-ii', basicII.groups)];
+  selectCourse('basic');
   render();
   service.sync();
   lockPhoneLandscape();

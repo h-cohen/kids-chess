@@ -532,3 +532,21 @@ progress::-moz-progress-bar { background: #785de0; border-radius: inherit; }
 .promotion button { display: grid; place-items: center; padding: 2px; }
 .promotion-piece, .theme-preview { display: grid; place-items: center; width: 30px; height: 29px; }
 .theme-preview { font: 23px/1 "Trail Pieces", serif; }
+
+.course-picker { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; margin-bottom: 9px; }
+.course-picker button {
+  min-height: 43px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  padding: 6px 9px;
+  font-weight: 900;
+  color: var(--muted);
+}
+.course-picker button[aria-pressed="true"] {
+  color: var(--deep-violet);
+  background: var(--theme-pale);
+  border-color: var(--violet);
+}
+.warmup-tile { width: 100%; margin-top: 10px; }
+.course-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }

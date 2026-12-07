@@ -105,7 +105,7 @@ function profile_(row, input) {
   if (!input && typeof completed === 'string') {
     try { completed = JSON.parse(completed); } catch { completed = []; }
   }
-  if (!Array.isArray(completed) || completed.length > 180 ||
+  if (!Array.isArray(completed) || completed.length > 300 ||
       completed.some(value => typeof value !== 'string' || value.length > 128)) return null;
   return {KidName,CurrentLevel,Stars,CompletedJSON:[...new Set(completed)]};
 }

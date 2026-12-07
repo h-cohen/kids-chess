@@ -137,3 +137,25 @@ test('a server deletion hides the profile and cancels its pending uploads', asyn
   assert.equal(online.pending.size, 0);
   assert.equal(online.acceptsName('Tilly'), false);
 });
+
+test('switching courses preserves both checkpoints and keeps Basic Chess progress separate', async () => {
+  const storage = memoryStorage();
+  const request = async () => { throw new Error('offline'); };
+  const store = new StorageService(() => {}, {storage,request});
+  store.create('Tilly', 'fox');
+  store.complete('Tilly', {id:'level_1_1',number:1}, true);
+  store.complete('Tilly', {id:'basic_ii_warmup_1',warmup:true}, true);
+  store.complete('Tilly', {id:'basic_ii_match_1',matchNumber:1}, true);
+  const basic = {id:'level_1_2',moves:[{from:'a2',to:'d2'}]};
+  const advanced = {id:'basic_ii_match_2',moves:[{from:'b1',to:'c3'}]};
+  store.saveRound('Tilly',basic,'basic');
+  store.saveRound('Tilly',advanced,'basic-ii');
+  const restored = new StorageService(() => {}, {storage,request});
+  assert.equal(restored.get('Tilly').CurrentLevel,2);
+  assert.equal(restored.get('Tilly').Stars,1);
+  assert.equal(restored.streak('Tilly'),1);
+  assert.ok(restored.get('Tilly').CompletedJSON.includes('basic_ii_match_1'));
+  assert.deepEqual(restored.getRound('Tilly','basic'),basic);
+  assert.deepEqual(restored.getRound('Tilly','basic-ii'),advanced);
+  await store.sync();
+});

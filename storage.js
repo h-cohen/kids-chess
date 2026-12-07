@@ -19,6 +19,7 @@ async function profileHash(id) {
 }
 export const stateKey = 'checkmate-trail-v1';
 const roundPrefix = 'checkmate-trail-round:';
+const roundKey = (name, course) => (course === 'basic-ii' ? 'checkmate-trail-round-basic-ii:' : roundPrefix) + key(name);
 const version = () => globalThis.crypto.randomUUID();
 const browserStorage = () => { try { return globalThis.localStorage; } catch { return undefined; } };
 
@@ -117,10 +118,10 @@ export class StorageService {
     }
   }
 
-  saveRound(name, checkpoint) {
-    const id = key(name);
+  saveRound(name, checkpoint, course) {
+    const id = roundKey(name, course);
     try {
-      this.storage.setItem(roundPrefix + id, JSON.stringify(checkpoint));
+      this.storage.setItem(id, JSON.stringify(checkpoint));
       this.unsavedRounds.delete(id);
       return true;
     } catch {
@@ -129,11 +130,11 @@ export class StorageService {
     }
   }
 
-  getRound(name) {
-    const id = key(name);
+  getRound(name, course) {
+    const id = roundKey(name, course);
     if (this.unsavedRounds.has(id)) return this.unsavedRounds.get(id);
     try {
-      return JSON.parse(this.storage?.getItem(roundPrefix + id) ?? 'null');
+      return JSON.parse(this.storage?.getItem(id) ?? 'null');
     } catch {
       return null;
     }
@@ -251,6 +252,7 @@ export class StorageService {
         else this.profiles.delete(id);
         this.stats[id] = {streak:state.streak ?? 0};
         this.saveRound(id, null);
+        this.saveRound(id, null, 'basic-ii');
       }
     }
     for (const [id, remote] of cloud) {

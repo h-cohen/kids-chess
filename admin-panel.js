@@ -16,7 +16,7 @@ const labels = {
   name:['כינוי','Nickname'],
   avatar:['חיה מלווה','Animal buddy'],
   stars:['כוכבים','Stars'],
-  level:['שלב נוכחי','Current level'],
+  level:['שלב נוכחי ביסודות השחמט','Basic Chess level'],
   streak:['רצף התחלתי','Starting streak'],
   unlock:['פתיחה עד לשלב הזה','Unlock through this level'],
   progress:['חידות וגביעים','Puzzles and trophies'],
@@ -164,7 +164,7 @@ export class AdminPanel {
         const form = button.form;
         const level = form.elements.level;
         if (!level.reportValidity()) break;
-        const stages = this.chapters().flatMap(chapter => chapter.activities);
+        const stages = this.chapters().filter(chapter => chapter.levels.length).flatMap(chapter => chapter.activities);
         const firstAfter = stages.findIndex(activity => activity.number === Number(level.value));
         const done = new Set(stages.slice(0, firstAfter < 0 ? stages.length : firstAfter).map(activity => activity.id));
         for (const box of form.querySelectorAll('input[type="checkbox"]')) if (done.has(box.value)) box.checked = true;

@@ -2,7 +2,7 @@ import { BoardEngine } from './board-engine.js';
 import { Puzzle } from './puzzle.js';
 
 export function createRound(activity, index, saved) {
-  const puzzle = activity.number ? new Puzzle(activity) : null;
+  const puzzle = activity.goal ? new Puzzle(activity) : null;
   const game = {
     activity, index, puzzle, board:puzzle?.board ?? new BoardEngine(activity),
     clean:true, message:'', moves:[], captures:{w:0,b:0},
@@ -38,5 +38,10 @@ export function roundOutcome(game) {
     if (goal.captures && game.captures.b >= goal.captures) return {winner:'b',reason:'practice'};
     if (goal.check && game.board.turn === 'b' && game.board.inCheck()) return {winner:'w',reason:'practice'};
   }
-  return game.board.outcome();
+  const outcome = game.board.outcome();
+  if (outcome || !goal?.turns || game.moves.length < goal.turns * 2) return outcome;
+  if (goal.captures && game.captures.w !== game.captures.b) {
+    return {winner:game.captures.w > game.captures.b ? 'w' : 'b',reason:'practice'};
+  }
+  return {winner:null,reason:'draw'};
 }

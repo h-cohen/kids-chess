@@ -82,7 +82,7 @@ export class Puzzle {
 export function botMove(board, random = Math.random) {
   const moves = board.moves();
   if (!moves.length) return null;
-  if (random() < 0.72) return moves[Math.floor(random() * moves.length)];
+  if (random() < (board.config.botRandom ?? 0.72)) return moves[Math.floor(random() * moves.length)];
   const values = {p:1, n:3, b:3, r:5, q:9};
   const rated = moves.map(move => ({move, score:(values[move.captured] ?? 0) + (move.promotion ? 4 : 0) + random() * 2.5}));
   return rated.reduce((best, candidate) => candidate.score > best.score ? candidate : best).move;

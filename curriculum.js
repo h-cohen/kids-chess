@@ -5,3 +5,15 @@ export function chapterTrail(chapter) {
     chapter.boss,
   ];
 }
+
+export function prepareCourse(id, groups) {
+  const chapters = groups.map((group, world) => {
+    const entries = group.warmup ? [group.warmup, ...group.matches.map(match => ({...match, lesson:group.warmup.lesson}))] : chapterTrail(group);
+    const activities = entries.map(entry => ({...entry, world}));
+    return {
+      ...group, activities, levels:activities.filter(activity => activity.number),
+      ...(group.warmup ? {warmup:activities[0], matches:activities.slice(1)} : {boss:activities.at(-1)}),
+    };
+  });
+  return {id, chapters, trail:chapters.flatMap(chapter => chapter.activities)};
+}
