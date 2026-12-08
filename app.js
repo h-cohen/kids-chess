@@ -7,7 +7,7 @@ import { createRound, playRoundMove, roundOutcome } from './round.js';
 import { themes, themeById } from './themes.js';
 import { canPlay } from './progression.js';
 import { AdminPanel } from './admin-panel.js';
-import { prepareCourse } from './curriculum.js';
+import { courseDefinitions, prepareCourse } from './curriculum.js';
 import { lessonText } from './lessons.js';
 import { PlayTime } from './play-time.js';
 
@@ -23,7 +23,7 @@ let chapters = [];
 let trail = [];
 let courses = [];
 let courseId = 'basic';
-let basicIIRequest;
+const courseLoads = new Map();
 let courseRequest = 0;
 let courseStatus = '';
 let chessRequest;
@@ -57,6 +57,8 @@ const localized = (activity, field) => activityText(language, activity, field);
 const forward = () => language === 'he' ? '←' : '→';
 const previous = () => language === 'he' ? '›' : '‹';
 const nextArrow = () => language === 'he' ? '‹' : '›';
+const stepMark = (done, open, current, completedMark) =>
+  done ? completedMark : !open ? '🔒' : current ? (language === 'he' ? '◀' : '▶') : '·';
 const installButton = () => installPrompt
   ? `<button type="button" class="text-button" data-action="install">${t('install')}</button>` : '';
 
@@ -89,7 +91,7 @@ function applyTheme() {
 function renderThemePicker() {
   themePicker.querySelector('.theme-options').innerHTML = themes.map(item => `
     <button type="button" class="theme-option" data-action="theme" data-id="${item.id}" aria-pressed="${theme.id === item.id}">
-      <span class="theme-swatch" data-palette="${item.id}" aria-hidden="true">${pieceArt('n','w','theme-preview')}</span>
+      <span class="theme-swatch" data-palette="${item.id}" aria-hidden="true">${pieceArt('r','theme-preview')}</span>
       <b>${item[language]}</b><span class="theme-check" aria-hidden="true">✓</span>
     </button>`).join('');
 }
@@ -108,7 +110,7 @@ const service = new StorageService(status => {
 
 const adminPanel = new AdminPanel(document.querySelector('#admin-panel'), {
   language:() => language,
-  chapters:() => courses.flatMap(course => course.chapters),
+  chapters:() => courseDefinitions.flatMap(({id}) => courses.find(course => course.id === id)?.chapters ?? []),
   onChange:async () => {
     await service.running;
     await service.sync();
@@ -134,9 +136,10 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
 const currentProfile = () => service.get(activeName);
 const completed = id => currentProfile()?.CompletedJSON.includes(id) ?? false;
 const avatar = (item, extra = '') => `<span aria-hidden="true" class="avatar ${extra}" style="--avatar:${item.color}">${item.emoji}</span>`;
-const pieceArt = (type, color, extra = '') => {
-  const column = 'pnbrqk'.indexOf(type) + (color === 'w' ? 0 : 6);
-  return `<span class="art-piece ${extra}" style="--piece-col:${column}" aria-hidden="true">${symbols[type]}</span>`;
+const pieceArt = (type, extra = '') => {
+  const column = 'pnbrqk'.indexOf(type);
+  const symbol = symbols[type];
+  return `<span class="art-piece ${extra}" style="--piece-col:${column}" data-piece-symbol="${symbol}" aria-hidden="true"><span class="piece-figure">${symbol}</span></span>`;
 };
 const firstOpen = () => trail.findIndex(activity => !completed(activity.id));
 const isOpen = index => canPlay(trail, index, new Set(currentProfile()?.CompletedJSON));
@@ -181,7 +184,7 @@ function hero(isWelcome) {
     `<div class="progress-card">
       <span class="progress-symbol" aria-hidden="true">★</span>
       <div><p><b>${t('trailProgress')}</b><bdi dir="ltr">${finished} / ${counted.length}</bdi></p>
-      <progress max="${counted.length}" value="${finished}" aria-label="${t(courseId === 'basic-ii' ? 'matchCount' : 'riddlesComplete')}"></progress></div>
+      <progress max="${counted.length}" value="${finished}" aria-label="${t(courseId === 'basic' ? 'riddlesComplete' : 'matchCount')}"></progress></div>
     </div>`}
   </section>`;
 }
@@ -223,13 +226,13 @@ function renderProfiles() {
 
 function coursePicker() {
   return `<div class="course-picker" role="group" aria-label="${t('courseChoice')}">
-    ${['basic','basic-ii'].map(id => `<button type="button" data-action="course" data-id="${id}" aria-pressed="${id === courseId}">
-      ${t(id === 'basic' ? 'basicCourse' : 'basicIICourse')}</button>`).join('')}
+    ${courseDefinitions.map(({id,label}) => `<button type="button" data-action="course" data-id="${id}" aria-pressed="${id === courseId}">
+      ${t(label)}</button>`).join('')}
   </div><p class="form-note boot-note" data-course-status role="status"${courseStatus ? '' : ' hidden'}>${courseStatus ? t(courseStatus) : ''}</p>`;
 }
 
 function worldHeading(chapter) {
-  const advanced = courseId === 'basic-ii';
+  const advanced = courseId !== 'basic';
   return `<div class="world-nav">
       <span class="eyebrow">${t(advanced ? 'group' : 'world', worldIndex+1, chapters.length)}</span>
       <div class="world-arrows" aria-label="${t('browseWorlds')}">
@@ -243,7 +246,7 @@ function worldHeading(chapter) {
     </div>`;
 }
 
-function renderBasicII(chapter) {
+function renderMatchCourse(chapter) {
   const warmupIndex = trail.indexOf(chapter.warmup);
   const warmupDone = completed(chapter.warmup.id);
   const next = firstOpen();
@@ -255,7 +258,7 @@ function renderBasicII(chapter) {
     return `<button type="button" class="level ${done ? 'done' : index === next ? 'current' : open ? 'available' : ''}"
       data-action="play" data-index="${index}" ${open ? '' : 'disabled'}
       aria-label="${t('courseMatch',match.matchNumber)}${done ? `, ${t('completed')}` : open ? '' : `, ${t('locked')}`}">
-      <span>${match.matchNumber}</span><span class="level-mark" aria-hidden="true">${done ? '✓' : index === next ? (language === 'he' ? '◀' : '▶') : '·'}</span>
+      <span>${match.matchNumber}</span><span class="level-mark${open ? '' : ' level-lock'}" aria-hidden="true">${stepMark(done,open,index===next,'✓')}</span>
     </button>`;
   }).join('');
   main.className = 'app-main dashboard';
@@ -277,7 +280,7 @@ function renderBasicII(chapter) {
 
 function renderMap() {
   const chapter = chapters[worldIndex];
-  if (chapter.warmup) return renderBasicII(chapter);
+  if (chapter.warmup) return renderMatchCourse(chapter);
   const chapterCount = chapter.levels.filter(level => completed(level.id)).length;
   const next = firstOpen();
   const renderLevel = level => {
@@ -286,7 +289,7 @@ function renderMap() {
     const open = isOpen(index);
     return `<button type="button" class="level ${done ? 'done' : index === next ? 'current' : open ? 'available' : ''}" data-action="play" data-index="${index}"
       ${open ? '' : 'disabled'} aria-label="${t('riddle')} ${level.number}, ${escape(localized(level,'title'))}${done ? `, ${t('completed')}` : open ? '' : `, ${t('locked')}`}">
-      <span>${level.number}</span><span class="level-mark" aria-hidden="true">${done ? '★' : index === next ? (language === 'he' ? '◀' : '▶') : '·'}</span>
+      <span>${level.number}</span><span class="level-mark${open ? '' : ' level-lock'}" aria-hidden="true">${stepMark(done,open,index===next,'★')}</span>
     </button>`;
   };
   const groups = [];
@@ -382,9 +385,10 @@ function announceCourse(message) {
 async function changeCourse(id) {
   const choice = ++courseRequest;
   const player = activeName;
-  if (id === 'basic-ii' && !courses.some(course => course.id === id)) {
+  if (!courseDefinitions.some(course => course.id === id)) return;
+  if (!courses.some(course => course.id === id)) {
     announceCourse('courseLoading');
-    try { await loadBasicII(); } catch {
+    try { await loadCourse(id); } catch {
       if (choice === courseRequest) announceCourse('courseUnavailable');
       return;
     }
@@ -406,7 +410,7 @@ function chooseProfile(profile) {
   try { preference = localStorage.getItem(coursePreference(activeName)); } catch {}
   selectCourse(preference);
   openScreen('map');
-  if (preference === 'basic-ii' && courseId !== preference) changeCourse(preference);
+  if (preference && courseId !== preference) changeCourse(preference);
 }
 
 async function startActivity(index, restart = false) {
@@ -450,7 +454,7 @@ async function startActivity(index, restart = false) {
 function showLesson(id) {
   const lesson = lessonText(id, language);
   if (!lesson || lessonDialog.open) return false;
-  lessonDialog.innerHTML = `<div class="lesson-heading">${pieceArt(lesson.piece,'w','lesson-piece')}
+  lessonDialog.innerHTML = `<div class="lesson-heading">${pieceArt(lesson.piece,'lesson-piece')}
     <div><span class="eyebrow">${t('lessonLabel')}</span><h2 id="lesson-title">${lesson.title}</h2></div></div>
     <p>${lesson.body}</p><form method="dialog"><button class="primary" autofocus>${t('lessonPlay')}</button></form>`;
   lessonDialog.showModal();
@@ -511,7 +515,7 @@ function boardMarkup() {
         ${x === 0 ? `<span class="rank" aria-hidden="true">${y+1}</span>` : ''}
         ${y === 0 ? `<span class="file" aria-hidden="true">${files[x]}</span>` : ''}
         ${mark ? `<span class="board-mark ${piece ? 'occupied-mark' : ''}" aria-hidden="true">${mark}</span>` : ''}
-        ${piece ? pieceArt(piece[1],piece[0],`piece ${piece[0] === 'w' ? 'white-piece' : 'black-piece'}`) : ''}
+        ${piece ? pieceArt(piece[1],`piece ${piece[0] === 'w' ? 'white-piece' : 'black-piece'}`) : ''}
         ${legal ? `<span class="move-dot ${piece ? 'capture-dot' : ''}" aria-hidden="true"></span>` : ''}
       </button>`);
     }
@@ -556,7 +560,7 @@ function renderGame(focus = '') {
       <h1>${localized(activity,'title')}</h1>
       <p class="instructions">${localized(activity,'instruction')}</p>
       ${goal?.captures || pace ? `<p class="practice-score">${[goal.captures && t('practiceScore', game.captures.w, goal.captures),pace].filter(Boolean).join(' · ')}</p>` : ''}
-      ${game.promotionMoves ? `<div class="promotion"><p>${t('promote')}</p><div>${game.promotionMoves.map(move => `<button type="button" data-action="promote" data-id="${move.promotion}" aria-label="${t('promoteTo', t(move.promotion))}">${pieceArt(move.promotion,'w','promotion-piece')}</button>`).join('')}</div></div>` : `
+      ${game.promotionMoves ? `<div class="promotion"><p>${t('promote')}</p><div>${game.promotionMoves.map(move => `<button type="button" data-action="promote" data-id="${move.promotion}" aria-label="${t('promoteTo', t(move.promotion))}">${pieceArt(move.promotion,'promotion-piece')}</button>`).join('')}</div></div>` : `
       <div class="feedback" aria-live="polite"><span aria-hidden="true">✦</span><p>${game.message === 'hintSquares'
         ? t('hintSquares', `<bdi dir="ltr">${game.hint.from}</bdi>`, `<bdi dir="ltr">${game.hint.to}</bdi>`)
         : t(game.message || (puzzle ? 'tapPiece' : 'whitePieces'), puzzle?.level.piece && t(puzzle.level.piece))}</p></div>`}
@@ -908,24 +912,27 @@ async function loadCurriculum(url) {
   }
 }
 
-function loadBasicII() {
-  basicIIRequest ??= loadCurriculum('./basic-ii.json').then(data => {
-    courses.push(prepareCourse('basic-ii', data.groups));
-  }).catch(error => {
-    basicIIRequest = undefined;
-    throw error;
-  });
-  return basicIIRequest;
+function loadCourse(id) {
+  if (!courseLoads.has(id)) {
+    const {file} = courseDefinitions.find(course => course.id === id);
+    const loading = loadCurriculum(file).then(data => {
+      courses.push(prepareCourse(id, id === 'basic' ? data.chapters : data.groups));
+    }).catch(error => {
+      courseLoads.delete(id);
+      throw error;
+    });
+    courseLoads.set(id,loading);
+  }
+  return courseLoads.get(id);
 }
 
 async function boot() {
-  const basic = await loadCurriculum('./levels.json');
-  courses = [prepareCourse('basic', basic.chapters)];
+  await loadCourse('basic');
   selectCourse('basic');
   render();
   service.sync();
   lockPhoneLandscape();
-  loadBasicII().catch(() => {});
+  for (const course of courseDefinitions.slice(1)) loadCourse(course.id).catch(() => {});
   ensureChess().catch(() => {});
 }
 

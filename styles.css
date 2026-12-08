@@ -135,6 +135,7 @@ progress::-moz-progress-bar { background: #785de0; border-radius: inherit; }
 .level-mark { position: absolute; font-size: .57em; inset-inline-end: 5px; top: 4px; }
 .level.current { color: white; background: var(--violet); border-color: var(--violet); box-shadow: 0 2px 0 #352485; }
 .level.done { background: #f4f9e9; border-color: #dce8c5; color: #365a36; }
+.level-lock { font-size: .66rem; inset-inline-end: 4px; top: 3px; }
 .level.done .level-mark { color: #936008; }
 .boss-tile { display: flex; align-items: center; width: 100%; gap: 8px; margin-top: 12px; min-height: 50px; border: 1px solid #e8d48b; background: #fff4cc; border-radius: 12px; padding: 6px 8px; text-align: start; }
 .boss-tile:disabled { background: #fbf8f0; border-color: #f0e9dc; }
@@ -345,7 +346,7 @@ progress::-moz-progress-bar { background: #785de0; border-radius: inherit; }
 }
 .theme-check { margin-inline-start: auto; color: var(--deep-violet); visibility: hidden; }
 .theme-option[aria-pressed="true"] .theme-check { visibility: visible; }
-.theme-option[aria-pressed="true"] .theme-swatch span { animation: theme-nudge 340ms ease-out both; }
+.theme-option[aria-pressed="true"] .theme-swatch > .art-piece { animation: theme-nudge 340ms ease-out both; }
 @keyframes theme-nudge { 45% { transform: translateY(-3px) rotate(-10deg); } }
 .last-arrival .piece { animation: piece-settle 170ms ease-out both; }
 @keyframes piece-settle { from { transform: translateY(-11%) scale(.94); } to { transform: translateY(-4%) scale(1); } }
@@ -527,26 +528,60 @@ progress::-moz-progress-bar { background: #785de0; border-radius: inherit; }
 [data-theme="pokemon-1"], [data-palette="pokemon-1"] { --sprite-row: 1; }
 [data-theme="pokemon-2"], [data-palette="pokemon-2"] { --sprite-row: 2; }
 [data-theme="toy-story"], [data-palette="toy-story"] { --sprite-row: 3; }
-[data-theme]:not([data-theme="normal"]) :is(.piece,.promotion-piece,.lesson-piece),
-.theme-swatch:not([data-palette="normal"]) .theme-preview {
-  background-image: url("./assets/theme-pieces.webp");
-  background-repeat: no-repeat;
-  background-size: 1200% 400%;
-  background-position: calc(var(--piece-col) * 100% / 11) calc(var(--sprite-row) * 100% / 3);
+[data-theme]:not([data-theme="normal"]) :is(.piece,.promotion-piece,.lesson-piece) > .piece-figure,
+.theme-swatch:not([data-palette="normal"]) .piece-figure {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url("./assets/theme-characters.webp") no-repeat;
+  background-size: 600% 400%;
+  background-position: calc(var(--piece-col) * 100% / 5) calc(var(--sprite-row) * 100% / 3);
   color: transparent;
   -webkit-text-stroke: 0;
-  filter: none;
 }
 [data-theme]:not([data-theme="normal"]) .piece {
+  position: relative;
+  display: block;
   width: 94%;
   aspect-ratio: 1;
   pointer-events: none;
+  filter: none;
+}
+[data-theme]:not([data-theme="normal"]) .piece-figure { position: relative; z-index: 1; }
+.white-piece { --team-base: #fffbe8; --team-ink: #2a2040; }
+.black-piece { --team-base: #2a2040; --team-ink: #fffbe8; }
+[data-theme]:not([data-theme="normal"]) .piece::before {
+  content: "";
+  position: absolute;
+  inset: auto 20% 3%;
+  height: 17%;
+  border: 1px solid var(--team-ink);
+  border-radius: 50%;
+  background: var(--team-base);
+}
+[data-theme]:not([data-theme="normal"]) .piece::after {
+  content: attr(data-piece-symbol);
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  bottom: 0;
+  right: 0;
+  width: 31%;
+  min-width: 10px;
+  aspect-ratio: 1;
+  border: 1px solid var(--team-ink);
+  border-radius: 50%;
+  background: var(--team-base);
+  color: var(--team-ink);
+  font: calc(21cqw / var(--cols))/1 "Trail Pieces", serif;
+  -webkit-text-stroke: 0;
 }
 .promotion button { display: grid; place-items: center; padding: 2px; }
 .promotion-piece, .theme-preview { display: grid; place-items: center; width: 30px; height: 29px; }
 .theme-preview { font: 23px/1 "Trail Pieces", serif; }
 
-.course-picker { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; margin-bottom: 9px; }
+.course-picker { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin-bottom: 9px; }
 .course-picker button {
   min-height: 43px;
   border: 1px solid var(--line);
@@ -555,6 +590,7 @@ progress::-moz-progress-bar { background: #785de0; border-radius: inherit; }
   padding: 6px 9px;
   font-weight: 900;
   color: var(--muted);
+  font-size: .88rem;
 }
 .course-picker button[aria-pressed="true"] {
   color: var(--deep-violet);

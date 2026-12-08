@@ -1,3 +1,5 @@
+import { courseDefinitions } from './curriculum.js';
+
 export const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxkwqT_OKOyCBmOL01sjYdtrUbqQGkC8UY3jUJ0bulrGt5RjQq7E_51ZvyBWH-w8_0U/exec';
 
 export const avatars = [
@@ -19,7 +21,7 @@ async function profileHash(id) {
 }
 export const stateKey = 'checkmate-trail-v1';
 const roundPrefix = 'checkmate-trail-round:';
-const roundKey = (name, course) => (course === 'basic-ii' ? 'checkmate-trail-round-basic-ii:' : roundPrefix) + key(name);
+const roundKey = (name, course) => (!course || course === 'basic' ? roundPrefix : `checkmate-trail-round-${course}:`) + key(name);
 const version = () => globalThis.crypto.randomUUID();
 const browserStorage = () => { try { return globalThis.localStorage; } catch { return undefined; } };
 
@@ -34,6 +36,24 @@ function normalize(data) {
     Stars:Math.max(0, Number(data.Stars) || 0),
     CompletedJSON:Array.isArray(completed) ? [...new Set(completed.filter(item => typeof item === 'string'))] : [],
   };
+}
+
+function decodeCloudProfiles(rows) {
+  if (!rows.length || rows.some(row => typeof row?.KidName === 'string')) return rows;
+  // Legacy deployments can mistake the first player row for the column headers.
+  const names = Object.keys(rows[0] ?? {});
+  const completion = names.find(name => {
+    try { return Array.isArray(JSON.parse(name)); } catch { return false; }
+  });
+  const timestamp = names.find(name => /^\d{4}-\d{2}-\d{2}T/.test(name));
+  const nickname = names.find(name => ![completion,timestamp,'0','1'].includes(name));
+  if (names.length !== 5 || !nickname || !completion || !timestamp || !names.includes('0') || !names.includes('1')) {
+    throw new Error('Unrecognized profile columns');
+  }
+  const decoded = rows.map(row => ({
+    KidName:row[nickname], CurrentLevel:row['1'], Stars:row['0'], CompletedJSON:row[completion],
+  })).filter(row => typeof row.KidName === 'string' && Number(row.CurrentLevel) >= 1 && Number(row.Stars) >= 0);
+  return [{KidName:nickname,CurrentLevel:1,Stars:0,CompletedJSON:completion}, ...decoded];
 }
 
 function merge(local, remote, writable) {
@@ -214,7 +234,7 @@ export class StorageService {
     const profiles = Array.isArray(body) ? body : body.profiles ?? body.data;
     if (!Array.isArray(profiles)) throw new Error('Unexpected profile list');
 
-    await this.mergeCloud(profiles, body.revisions);
+    await this.mergeCloud(decodeCloudProfiles(profiles), body.revisions);
     this.persist();
 
     await this.uploadProfiles();
@@ -268,7 +288,14 @@ export class StorageService {
   }
 
   async mergeCloud(rows, revisions) {
-    const cloud = new Map(rows.map(normalize).filter(Boolean).map(profile => [key(profile.KidName), profile]));
+    const cloud = new Map();
+    for (const row of rows) {
+      const profile = normalize(row);
+      if (!profile) continue;
+      const id = key(profile.KidName);
+      const prior = cloud.get(id);
+      cloud.set(id,prior ? merge(prior,profile,false) : profile);
+    }
     this.refresh();
     if (revisions && Object.keys(revisions).length) {
       const ids = new Set([...this.profiles.keys(), ...cloud.keys(), ...this.revisions.keys()]);
@@ -284,8 +311,7 @@ export class StorageService {
         else this.profiles.delete(id);
         if (state.deleted) this.activity?.forget(id);
         this.stats[id] = {streak:state.streak ?? 0};
-        this.saveRound(id, null);
-        this.saveRound(id, null, 'basic-ii');
+        for (const course of courseDefinitions) this.saveRound(id,null,course.id);
       }
     }
     for (const [id, remote] of cloud) {

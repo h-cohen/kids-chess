@@ -14,13 +14,13 @@ Add these files at the root of a GitHub repository and push them to the publishi
 
 ## Rules and progress
 
-Choose **Basic Chess** or **Basic II** from the trail. Basic Chess is the original course. Basic II contains five groups, each with one warm-up puzzle and 20 mini-matches. Every match uses a 4×4 or 5×5 board with 10–16 starting pieces. The groups progress from quick captures to promotion races, checks, and miniature games with king safety.
+Choose **Basic Chess**, **Basic II**, or **Basic III** from the trail. Basic Chess is the original course. Basic II and Basic III each contain five groups with a warm-up puzzle and 20 mini-matches per group. Basic III offers new positions at the same difficulty as Basic II. Every mini-match uses a 4×4 or 5×5 board with 10–16 starting pieces. Lock icons mark the steps that have yet to open.
 
 Players can skip ahead by up to two riddles within each group. Practice matches divide the groups and teach specific goals such as two captures, a first promotion, or giving check on a small board. A short bilingual explanation opens the first time each skill or match appears. Use **How to play** to review it. The next world opens after the riddles, practice matches, and boss of the current world are complete. Existing riddle and trophy completions stay credited when new practice matches are added.
 
 Full-board standard games load chess.js 1.4.0 from jsDelivr, with the same version bundled as a fallback. The custom grid engine handles smaller boards and the kingless variants. Mini-chess uses king safety and checkmate with single-step pawns and no castling. The bot mostly chooses from legal moves at random and sometimes favors captures and promotions.
 
-The app sends `KidName`, `CurrentLevel`, `Stars`, and `CompletedJSON` to the configured Apps Script endpoint. The selected avatar, practice completions, trophies, and Basic II completions use separate identifiers in `CompletedJSON`. Progress syncs through the same profile across devices. Pending updates are saved immediately and retried automatically. Each course has its own in-progress round on the current device, so players can switch courses and later resume either one.
+The app sends `KidName`, `CurrentLevel`, `Stars`, and `CompletedJSON` to the configured Apps Script endpoint. The selected avatar, practice completions, trophies, and completions in Basic II and III use separate identifiers in `CompletedJSON`. The app can read the legacy endpoint’s known first-row-as-headers format. To continue on another device, select the same synced nickname. Pending updates are saved immediately and retried automatically. Each course has its own in-progress round on the current device, so players can switch courses and later resume any of them.
 
 ## Shared admin
 

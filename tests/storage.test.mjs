@@ -138,7 +138,7 @@ test('a server deletion hides the profile and cancels its pending uploads', asyn
   assert.equal(online.acceptsName('Tilly'), false);
 });
 
-test('switching courses preserves both checkpoints and keeps Basic Chess progress separate', async () => {
+test('switching courses preserves all checkpoints and keeps Basic Chess progress separate', async () => {
   const storage = memoryStorage();
   const request = async () => { throw new Error('offline'); };
   const store = new StorageService(() => {}, {storage,request});
@@ -150,6 +150,8 @@ test('switching courses preserves both checkpoints and keeps Basic Chess progres
   const advanced = {id:'basic_ii_match_2',moves:[{from:'b1',to:'c3'}]};
   store.saveRound('Tilly',basic,'basic');
   store.saveRound('Tilly',advanced,'basic-ii');
+  const extra = {id:'basic_iii_match_1',moves:[{from:'c1',to:'d2'}]};
+  store.saveRound('Tilly',extra,'basic-iii');
   const restored = new StorageService(() => {}, {storage,request});
   assert.equal(restored.get('Tilly').CurrentLevel,2);
   assert.equal(restored.get('Tilly').Stars,1);
@@ -157,5 +159,20 @@ test('switching courses preserves both checkpoints and keeps Basic Chess progres
   assert.ok(restored.get('Tilly').CompletedJSON.includes('basic_ii_match_1'));
   assert.deepEqual(restored.getRound('Tilly','basic'),basic);
   assert.deepEqual(restored.getRound('Tilly','basic-ii'),advanced);
+  assert.deepEqual(restored.getRound('Tilly','basic-iii'),extra);
   await store.sync();
+});
+
+test('a fresh device restores profiles when the sheet used its first player row as headers', async () => {
+  const malformed = [{Scout:'Explorer','1':3,'0':2,'["avatar_fox"]':'["avatar_owl","level_1_1","level_1_2"]',
+    '2026-12-07T12:00:00.000Z':'2026-12-07T13:00:00.000Z'}];
+  const store = new StorageService(() => {}, {storage:memoryStorage(), request:async (_url, options) => {
+    assert.equal(options.method, undefined);
+    return Response.json(malformed);
+  }});
+  await store.sync();
+  assert.deepEqual(store.list().map(profile => profile.KidName), ['Explorer','Scout']);
+  assert.deepEqual(store.get('Explorer'), {KidName:'Explorer',CurrentLevel:3,Stars:2,
+    CompletedJSON:['avatar_owl','level_1_1','level_1_2']});
+  assert.deepEqual(store.get('Scout'), {KidName:'Scout',CurrentLevel:1,Stars:0,CompletedJSON:['avatar_fox']});
 });

@@ -110,7 +110,7 @@ export class AdminPanel {
       [players.filter(player => player.stats.weeklySeconds > 0).length,this.label('activePlayers')],
       [this.duration(players.reduce((sum,player) => sum+player.stats.weeklySeconds,0)),this.label('weeklyTime')],
     ];
-    const headings = [this.label('name'),text(this.lang,'basicCourse'),text(this.lang,'basicIICourse'),
+    const headings = [this.label('name'),text(this.lang,'basicCourse'),text(this.lang,'basicIICourse'),text(this.lang,'basicIIICourse'),
       this.label('weeklyTime'),this.label('stars'),this.label('trophies'),this.label('lastPlayed')];
     return `<section class="admin-workspace" aria-labelledby="stats-title">
       <header class="admin-stats-heading">
@@ -130,6 +130,7 @@ export class AdminPanel {
           </button></th>
           <td><bdi dir="ltr">${stats.basic} / 85</bdi></td>
           <td><bdi dir="ltr">${stats.basicII} / 105</bdi></td>
+          <td><bdi dir="ltr">${stats.basicIII} / 105</bdi></td>
           <td>${this.duration(stats.weeklySeconds)}</td><td>${escape(profile.Stars)}</td><td>${stats.trophies}</td>
           <td>${this.lastPlayed(stats.lastPlayed)}</td>
         </tr>`).join('')}</tbody></table></div>` : `<p>${this.label('empty')}</p>`}
@@ -141,13 +142,14 @@ export class AdminPanel {
 
   progress(profile) {
     const ids = new Set(profile.CompletedJSON);
-    const counts = {basic:0,basicII:0,trophies:0,puzzles:0,matches:0};
+    const counts = {basic:0,basicII:0,basicIII:0,trophies:0,puzzles:0,matches:0};
     for (const id of ids) {
       if (/^(level_|practice_|boss_)/.test(id)) counts.basic++;
       if (/^basic_ii_(warmup|match)_\d+$/.test(id)) counts.basicII++;
+      if (/^basic_iii_(warmup|match)_\d+$/.test(id)) counts.basicIII++;
       if (/^boss_[1-5]$/.test(id)) counts.trophies++;
-      if (/^(level_|basic_ii_warmup_)/.test(id)) counts.puzzles++;
-      if (/^(practice_|boss_|basic_ii_match_)/.test(id)) counts.matches++;
+      if (/^(level_|basic_iii?_warmup_)/.test(id)) counts.puzzles++;
+      if (/^(practice_|boss_|basic_iii?_match_)/.test(id)) counts.matches++;
     }
     const activity = profile.activity;
     return {...counts, weeklySeconds:Number(activity?.weeklySeconds) || 0,

@@ -1,3 +1,9 @@
+export const courseDefinitions = [
+  {id:'basic', label:'basicCourse', file:'./levels.json'},
+  {id:'basic-ii', label:'basicIICourse', file:'./basic-ii.json'},
+  {id:'basic-iii', label:'basicIIICourse', file:'./basic-iii.json'},
+];
+
 export function chapterTrail(chapter) {
   const practice = chapter.practice ?? [];
   return [

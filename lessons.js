@@ -1,4 +1,9 @@
 const lessons = {
+  'basic-iii-1':['מחנה ההכאות','Capture camp','עברו עם הצריח לאורך השורה, ובדקו מה יקרה בתור של השועל.','Slide your rook across the rank and look at what Fox could do next.','r'],
+  'basic-iii-2':['מזלג מהצד השני','A fork from the other side','חפשו משבצת אחת שממנה הפרש מאיים על שני הכלים המסומנים.','Find one square where the knight attacks both marked pieces.','n'],
+  'basic-iii-3':['הכאה בדרך לכתר','Capture on the way to promotion','אם הדרך ישרה חסומה, חפשו כלי שאפשר לקחת באלכסון ולהמשיך לקצה.','If the straight path is blocked, look for a diagonal capture that opens a path to the far edge.','p'],
+  'basic-iii-4':['צעד בטוח','A safe step','לפני שמזיזים את המלך, בדקו אילו משבצות השועל תוקף.','Before moving the king, check which squares Fox attacks.','k'],
+  'basic-iii-5':['סוגרים את הפינה','Close off the corner','השתמשו במלכה כדי לסגור משבצות, ובמלך כדי לשמור עליה.','Use the queen to cover escape squares and the king to protect her.','q'],
   'basic-ii-1':['הכאה בטוחה','A safe capture','חפשו כלי של השועל שאף כלי אחר לא שומר עליו. אם נגמרו התורות, מי שלקח יותר כלים מנצח.','Look for one of Fox’s pieces that has no defender. If turns run out, the side with more captures wins.','r'],
   'basic-ii-2':['מתכננים שתי הכאות','Plan your captures','בדקו מה השועל יכול לקחת בתור הבא. הפרש יכול לקפוץ מעל כלים ולאיים על שניים בבת אחת.','Check what Fox could capture next. Your knight can jump over pieces and threaten two at once.','n'],
   'basic-ii-3':['מרוץ לקצה','Race to the far edge','חייל שמגיע לקצה הרחוק זוכה להכתרה. חפשו דרך פנויה והסתכלו גם על החיילים של השועל.','A pawn promotes when it reaches the far edge. Find a clear path and watch Fox’s pawns too.','p'],
