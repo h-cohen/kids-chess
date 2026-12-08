@@ -1,6 +1,7 @@
 import { AdminClient } from './admin-client.js';
 import { avatars, avatarOf } from './storage.js';
 import { activityText, text } from './language.js';
+import { reportingZone } from './play-time.js';
 
 const labels = {
   title:['חדר מנהלי המסע','Caretaker’s room'],
@@ -36,6 +37,18 @@ const labels = {
   invalid:['בדקו את הכינוי ואת הערכים המספריים.','Check the nickname and number fields.'],
   mismatch:['הכינוי אינו תואם.','The nickname doesn’t match.'],
   reload:['טעינה מחדש','Reload profiles'],
+  statsTitle:['סקירת שחקנים','Player overview'],
+  activePlayers:['שיחקו השבוע','Played this week'],
+  weeklyTime:['זמן משחק השבוע','Play time this week'],
+  weeklyNote:['השבוע מתחיל ביום שני, לפי שעון טורונטו. נספר רק זמן משחק פעיל.','The week starts Monday in Toronto. Only active gameplay is counted.'],
+  lastPlayed:['משחק אחרון','Last played'],
+  trophies:['גביעים','Trophies'],
+  solved:['חידות שנפתרו','Puzzles solved'],
+  wins:['משחקים שהושלמו','Matches completed'],
+  trackedTime:['זמן מאז תחילת המדידה','Time since tracking began'],
+  underMinute:['פחות מדקה','Under 1 min'],
+  hourShort:['שע׳','hr'],
+  minuteShort:['דק׳','min'],
 };
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
@@ -90,24 +103,83 @@ export class AdminPanel {
   }
 
   manageMarkup() {
-    return `<div class="admin-workspace">
-      <aside class="admin-players"><h3>${this.label('players')}</h3>
-        <ul>${this.profiles.map((profile,index) => `<li><button type="button" data-admin="select" data-index="${index}" aria-pressed="${this.draft === profile}">
-          <span aria-hidden="true">${avatarOf(profile).emoji}</span> <bdi>${escape(profile.KidName)}</bdi>
-        </button></li>`).join('')}</ul>
-        ${this.profiles.length ? '' : `<p>${this.label('empty')}</p>`}
+    const players = this.profiles.map((profile,index) => ({profile,index,stats:this.progress(profile)}))
+      .sort((a,b) => a.profile.KidName.localeCompare(b.profile.KidName));
+    const totals = [
+      [players.length,this.label('players')],
+      [players.filter(player => player.stats.weeklySeconds > 0).length,this.label('activePlayers')],
+      [this.duration(players.reduce((sum,player) => sum+player.stats.weeklySeconds,0)),this.label('weeklyTime')],
+    ];
+    const headings = [this.label('name'),text(this.lang,'basicCourse'),text(this.lang,'basicIICourse'),
+      this.label('weeklyTime'),this.label('stars'),this.label('trophies'),this.label('lastPlayed')];
+    return `<section class="admin-workspace" aria-labelledby="stats-title">
+      <header class="admin-stats-heading">
+        <div><h3 id="stats-title">${this.label('statsTitle')}</h3><p>${this.label('weeklyNote')}</p></div>
         <div class="admin-actions">
           <button type="button" class="secondary" data-admin="new">${this.label('new')}</button>
           <button type="button" class="secondary" data-admin="reload">${this.label('reload')}</button>
           <button type="button" class="text-button" data-admin="signOut">${this.label('signOut')}</button>
         </div>
-      </aside>
-      <section aria-label="${this.label('progress')}">${this.draft ? this.editMarkup() : `<p>${this.label('choose')}</p>`}</section>
-    </div>`;
+      </header>
+      <div class="admin-totals">${totals.map(([value,label]) => `<div><b>${value}</b><span>${label}</span></div>`).join('')}</div>
+      ${players.length ? `<div class="admin-table-scroll" tabindex="0" role="region" aria-label="${this.label('statsTitle')}">
+        <table class="admin-table"><thead><tr>${headings.map(heading => `<th scope="col">${heading}</th>`).join('')}</tr></thead>
+        <tbody>${players.map(({profile,index,stats}) => `<tr>
+          <th scope="row"><button type="button" class="admin-player" data-admin="select" data-index="${index}" aria-pressed="${this.draft === profile}">
+            <span aria-hidden="true">${avatarOf(profile).emoji}</span> <bdi>${escape(profile.KidName)}</bdi>
+          </button></th>
+          <td><bdi dir="ltr">${stats.basic} / 85</bdi></td>
+          <td><bdi dir="ltr">${stats.basicII} / 105</bdi></td>
+          <td>${this.duration(stats.weeklySeconds)}</td><td>${escape(profile.Stars)}</td><td>${stats.trophies}</td>
+          <td>${this.lastPlayed(stats.lastPlayed)}</td>
+        </tr>`).join('')}</tbody></table></div>` : `<p>${this.label('empty')}</p>`}
+      <section class="admin-editor" aria-label="${this.label('progress')}">
+        ${this.draft ? this.editMarkup() : `<p>${this.label('choose')}</p>`}
+      </section>
+    </section>`;
+  }
+
+  progress(profile) {
+    const ids = new Set(profile.CompletedJSON);
+    const counts = {basic:0,basicII:0,trophies:0,puzzles:0,matches:0};
+    for (const id of ids) {
+      if (/^(level_|practice_|boss_)/.test(id)) counts.basic++;
+      if (/^basic_ii_(warmup|match)_\d+$/.test(id)) counts.basicII++;
+      if (/^boss_[1-5]$/.test(id)) counts.trophies++;
+      if (/^(level_|basic_ii_warmup_)/.test(id)) counts.puzzles++;
+      if (/^(practice_|boss_|basic_ii_match_)/.test(id)) counts.matches++;
+    }
+    const activity = profile.activity;
+    return {...counts, weeklySeconds:Number(activity?.weeklySeconds) || 0,
+      totalSeconds:Number(activity?.totalSeconds) || 0,lastPlayed:Number(activity?.lastPlayed) || null};
+  }
+
+  duration(seconds) {
+    if (seconds > 0 && seconds < 60) return this.label('underMinute');
+    const minutes = Math.floor(seconds/60);
+    const hours = Math.floor(minutes/60);
+    return [hours ? `${hours} ${this.label('hourShort')}` : '',`${minutes%60} ${this.label('minuteShort')}`].filter(Boolean).join(' ');
+  }
+
+  lastPlayed(timestamp) {
+    if (!timestamp) return '—';
+    const format = new Intl.DateTimeFormat(this.lang, {
+      timeZone:reportingZone, month:'short', day:'numeric', hour:'numeric', minute:'2-digit',
+    });
+    return escape(format.format(timestamp));
+  }
+
+  edit(profile) {
+    this.draft = profile;
+    this.render();
+    const field = this.dialog.querySelector('input[name="nickname"]');
+    field?.focus({preventScroll:true});
+    field?.scrollIntoView({block:'nearest'});
   }
 
   editMarkup() {
     const profile = this.draft;
+    const stats = this.progress(profile);
     const isActivity = id => this.chapters().some(chapter => chapter.activities.some(activity => activity.id === id));
     const groups = this.chapters().map(chapter => `<details>
       <summary>${escape(activityText(this.lang, chapter, 'title'))}</summary>
@@ -117,7 +189,11 @@ export class AdminPanel {
       </label>`).join('')}</div></details>`).join('');
     const preserved = profile.CompletedJSON.filter(id => !id.startsWith('avatar_') && !isActivity(id));
     const maxLevel = this.chapters().flatMap(chapter => chapter.levels).length + 1;
-    return `<form data-admin-form="edit">
+    return `${profile.KidName ? `<dl class="admin-detail-stats">
+      <div><dt>${this.label('solved')}</dt><dd>${stats.puzzles}</dd></div>
+      <div><dt>${this.label('wins')}</dt><dd>${stats.matches}</dd></div>
+      <div><dt>${this.label('trackedTime')}</dt><dd>${this.duration(stats.totalSeconds)}</dd></div>
+    </dl>` : ''}<form data-admin-form="edit">
       <div class="admin-fields">
         <label>${this.label('name')}<input type="text" name="nickname" dir="auto" maxlength="20" value="${escape(profile.KidName)}" required></label>
         <label>${this.label('avatar')}<select name="avatar">${avatars.map(item => `<option value="${item.id}" ${avatarOf(profile).id === item.id ? 'selected' : ''}>${item.emoji} ${text(this.lang,item.id)}</option>`).join('')}</select></label>
@@ -146,8 +222,8 @@ export class AdminPanel {
     switch (button.dataset.admin) {
       case 'close': this.dialog.close(); break;
       case 'signOut': this.signOut(); this.render(); break;
-      case 'select': this.draft = this.profiles[Number(button.dataset.index)]; this.render(); break;
-      case 'new': this.draft = {KidName:'',CurrentLevel:1,Stars:0,CompletedJSON:['avatar_fox'],streak:0}; this.render(); break;
+      case 'select': this.edit(this.profiles[Number(button.dataset.index)]); break;
+      case 'new': this.edit({KidName:'',CurrentLevel:1,Stars:0,CompletedJSON:['avatar_fox'],streak:0}); break;
       case 'reload': this.run(() => this.client.change('admin.list'), profiles => {
         this.profiles = profiles;
         this.draft = null;

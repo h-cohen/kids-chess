@@ -9,6 +9,7 @@ import { canPlay } from './progression.js';
 import { AdminPanel } from './admin-panel.js';
 import { prepareCourse } from './curriculum.js';
 import { lessonText } from './lessons.js';
+import { PlayTime } from './play-time.js';
 
 const main = document.querySelector('#main');
 const playerBar = document.querySelector('#player-bar');
@@ -22,6 +23,11 @@ let chapters = [];
 let trail = [];
 let courses = [];
 let courseId = 'basic';
+let basicIIRequest;
+let courseRequest = 0;
+let courseStatus = '';
+let chessRequest;
+let boardReady = false;
 let screen = 'profiles';
 let worldIndex = 0;
 let activeName;
@@ -39,6 +45,7 @@ let lastCrestTap = 0;
 let language = defaultLanguage;
 let theme = themeById();
 let seenLessons = new Set();
+const playTime = new PlayTime();
 try {
   audio = localStorage.getItem('checkmate-audio') !== 'off';
   if (localStorage.getItem('checkmate-language') === 'en') language = 'en';
@@ -97,7 +104,7 @@ const service = new StorageService(status => {
   if (screen === 'map' && status === 'synced' && !main.contains(document.activeElement)) renderMap();
   const saveNote = main.querySelector('[data-sync-status]');
   if (saveNote) saveNote.textContent = t(status);
-});
+}, {activity:playTime});
 
 const adminPanel = new AdminPanel(document.querySelector('#admin-panel'), {
   language:() => language,
@@ -216,9 +223,9 @@ function renderProfiles() {
 
 function coursePicker() {
   return `<div class="course-picker" role="group" aria-label="${t('courseChoice')}">
-    ${courses.map(course => `<button type="button" data-action="course" data-id="${course.id}" aria-pressed="${course.id === courseId}">
-      ${t(course.id === 'basic' ? 'basicCourse' : 'basicIICourse')}</button>`).join('')}
-  </div>`;
+    ${['basic','basic-ii'].map(id => `<button type="button" data-action="course" data-id="${id}" aria-pressed="${id === courseId}">
+      ${t(id === 'basic' ? 'basicCourse' : 'basicIICourse')}</button>`).join('')}
+  </div><p class="form-note boot-note" data-course-status role="status"${courseStatus ? '' : ' hidden'}>${courseStatus ? t(courseStatus) : ''}</p>`;
 }
 
 function worldHeading(chapter) {
@@ -333,13 +340,26 @@ function renderTrophies() {
 }
 
 function openScreen(next) {
+  if (next !== 'map') {
+    courseRequest++;
+    courseStatus = '';
+  }
   if (screen === 'game' && next !== 'game') {
     clearTimeout(botTimer);
     game = undefined;
   }
   screen = next === 'profiles' || currentProfile() ? next : 'profiles';
+  refreshPlayTime();
   render();
   window.scrollTo(0,0);
+}
+
+function refreshPlayTime() {
+  if (screen === 'game' && game && !game.result && activeName && !document.hidden && document.hasFocus()) {
+    playTime.start(activeName,game.revision);
+  } else {
+    playTime.pause();
+  }
 }
 
 function selectCourse(id) {
@@ -348,6 +368,33 @@ function selectCourse(id) {
   chapters = course.chapters;
   trail = course.trail;
   worldIndex = (trail[firstOpen()] ?? trail.at(-1)).world;
+}
+
+function announceCourse(message) {
+  courseStatus = message;
+  const notice = main.querySelector('[data-course-status]');
+  if (notice) {
+    notice.textContent = message ? t(message) : '';
+    notice.hidden = !message;
+  }
+}
+
+async function changeCourse(id) {
+  const choice = ++courseRequest;
+  const player = activeName;
+  if (id === 'basic-ii' && !courses.some(course => course.id === id)) {
+    announceCourse('courseLoading');
+    try { await loadBasicII(); } catch {
+      if (choice === courseRequest) announceCourse('courseUnavailable');
+      return;
+    }
+  }
+  if (choice !== courseRequest || screen !== 'map' || activeName !== player) return;
+  courseStatus = '';
+  selectCourse(id);
+  try { localStorage.setItem(coursePreference(activeName), courseId); } catch {}
+  renderMap();
+  main.querySelector('.course-picker [aria-pressed="true"]')?.focus({preventScroll:true});
 }
 
 function chooseProfile(profile) {
@@ -359,12 +406,24 @@ function chooseProfile(profile) {
   try { preference = localStorage.getItem(coursePreference(activeName)); } catch {}
   selectCourse(preference);
   openScreen('map');
+  if (preference === 'basic-ii' && courseId !== preference) changeCourse(preference);
 }
 
-function startActivity(index, restart = false) {
+async function startActivity(index, restart = false) {
   if (!currentProfile() || !trail[index] || !isOpen(index)) return;
-  clearTimeout(botTimer);
   const activity = trail[index];
+  if (activity.mode === 'standard' && activity.boardSize[0] === 8 && !boardReady) {
+    const player = activeName;
+    const screenAtRequest = screen;
+    const gameAtRequest = game;
+    announceCourse('opening');
+    try { await ensureChess(); } catch {
+      if (activeName === player && screenAtRequest === screen) announceCourse('boardUnavailable');
+      return;
+    }
+    if (activeName !== player || screenAtRequest !== screen || game !== gameAtRequest || trail[index] !== activity) return;
+  }
+  clearTimeout(botTimer);
   game = createRound(activity, index, restart ? null : service.getRound(activeName,courseId));
   game.revision = service.revision(activeName);
   game.focusSquare = game.board.entries().find(([,piece]) => piece[0] === 'w')?.[0] ?? 'a1';
@@ -610,6 +669,7 @@ function queueBot() {
 
 function finish(result) {
   game.result = result;
+  playTime.pause();
   game.selected = undefined;
   game.hint = undefined;
   if (result.winner === 'w') {
@@ -701,11 +761,7 @@ document.addEventListener('click', async event => {
       renderMap();
       break;
     case 'course':
-      if (!currentProfile()) break;
-      selectCourse(id);
-      try { localStorage.setItem(coursePreference(activeName), courseId); } catch {}
-      renderMap();
-      main.querySelector('.course-picker [aria-pressed="true"]')?.focus({preventScroll:true});
+      if (currentProfile()) changeCourse(id);
       break;
     case 'play':
       startActivity(Number(index));
@@ -785,7 +841,22 @@ document.addEventListener('submit', event => {
 });
 
 window.addEventListener('online', () => service.sync());
-window.addEventListener('focus', () => service.sync());
+window.addEventListener('focus', () => {
+  refreshPlayTime();
+  if (chapters.length) service.sync();
+});
+window.addEventListener('blur', () => playTime.pause());
+window.addEventListener('pagehide', () => playTime.pause());
+document.addEventListener('visibilitychange', refreshPlayTime);
+for (const eventName of ['pointerdown','keydown']) {
+  document.addEventListener(eventName, event => {
+    if (event.isTrusted) playTime.input();
+  }, {capture:true,passive:true});
+}
+setInterval(() => {
+  playTime.sample();
+  if (!document.hidden && service.activitySupported && playTime.pending().length) service.sync();
+}, 20000);
 window.addEventListener('storage', event => {
   if (event.key !== stateKey || !chapters.length) return;
   service.refresh();
@@ -802,28 +873,60 @@ window.addEventListener('beforeinstallprompt', event => {
 async function loadChess() {
   const local = () => import('./assets/chess-1.4.0.mjs');
   let timer;
+  let timeout;
   try {
     const source = await Promise.race([
       import(cdn).catch(local),
       new Promise(resolve => { timer = setTimeout(() => resolve(local()), 1800); }),
+      new Promise((_,reject) => { timeout = setTimeout(() => reject(new Error('Chess engine unavailable')), 8000); }),
     ]);
     installChess(source.Chess);
+    boardReady = true;
   } finally {
     clearTimeout(timer);
+    clearTimeout(timeout);
   }
 }
 
-async function boot() {
-  const load = url => fetch(url).then(result => {
-    if (!result.ok) throw new Error('Curriculum unavailable');
-    return result.json();
+function ensureChess() {
+  chessRequest ??= loadChess().catch(error => {
+    chessRequest = undefined;
+    throw error;
   });
-  const [basic, basicII] = await Promise.all([load('./levels.json'), load('./basic-ii.json'), loadChess()]);
-  courses = [prepareCourse('basic', basic.chapters), prepareCourse('basic-ii', basicII.groups)];
+  return chessRequest;
+}
+
+async function loadCurriculum(url) {
+  const abort = new AbortController();
+  const timeout = setTimeout(() => abort.abort(), 8000);
+  try {
+    const result = await fetch(url, {signal:abort.signal});
+    if (!result.ok) throw new Error('Curriculum unavailable');
+    return await result.json();
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function loadBasicII() {
+  basicIIRequest ??= loadCurriculum('./basic-ii.json').then(data => {
+    courses.push(prepareCourse('basic-ii', data.groups));
+  }).catch(error => {
+    basicIIRequest = undefined;
+    throw error;
+  });
+  return basicIIRequest;
+}
+
+async function boot() {
+  const basic = await loadCurriculum('./levels.json');
+  courses = [prepareCourse('basic', basic.chapters)];
   selectCourse('basic');
   render();
   service.sync();
   lockPhoneLandscape();
+  loadBasicII().catch(() => {});
+  ensureChess().catch(() => {});
 }
 
 applyLanguage();
@@ -831,5 +934,6 @@ applyTheme();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(() => {});
 boot().catch(error => {
   console.error(error);
-  main.innerHTML = `<section class="panel"><h1 class="static-text" data-i18n="loadError">${t('loadError')}</h1><p class="static-text" data-i18n="reload">${t('reload')}</p></section>`;
+  main.innerHTML = `<section class="panel"><h1 class="static-text" data-i18n="loadError">${t('loadError')}</h1>
+    <p class="static-text" data-i18n="reload">${t('reload')}</p><a class="text-button static-text" href="./" data-i18n="reloadApp">${t('reloadApp')}</a></section>`;
 });

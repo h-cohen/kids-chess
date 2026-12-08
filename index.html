@@ -31,7 +31,11 @@
         <button class="language-button" type="button" data-action="language" lang="en" dir="ltr" aria-label="Switch to English">English</button>
       </div>
     </header>
-    <main id="main" class="app-main"><p class="loading static-text" data-i18n="opening">השביל נפתח…</p></main>
+    <main id="main" class="app-main">
+      <p id="startup-message" class="loading static-text" data-i18n="opening" role="status">השביל נפתח…</p>
+      <p id="startup-retry" class="loading" hidden>פתיחת השביל נכשלה. <a href="./">טעינה מחדש</a> · <a href="./" lang="en">Reload Checkmate Trail</a></p>
+      <noscript><p class="loading">יש להפעיל JavaScript כדי לשחק. <span lang="en">Enable JavaScript to play.</span></p></noscript>
+    </main>
     <footer id="navigation" class="navigation"></footer>
   </div>
   <dialog id="admin-panel" aria-labelledby="admin-title"></dialog>
@@ -42,6 +46,17 @@
     <form method="dialog"><button class="primary static-text" data-i18n="themeDone">סיום</button></form>
   </dialog>
   <canvas id="confetti" aria-hidden="true"></canvas>
-  <script type="module" src="./app.js"></script>
+  <script type="module">
+    const loading = document.querySelector('#startup-message');
+    const retry = document.querySelector('#startup-retry');
+    function offerRetry() {
+      if (loading.isConnected) {
+        loading.hidden = true;
+        retry.hidden = false;
+      }
+    }
+    setTimeout(offerRetry, 10000);
+    import('./app.js').catch(offerRetry);
+  </script>
 </body>
 </html>

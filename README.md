@@ -25,3 +25,5 @@ The app sends `KidName`, `CurrentLevel`, `Stars`, and `CompletedJSON` to the con
 ## Shared admin
 
 Tap the knight crest five times quickly to open the caretaker’s room. The account list and edits require the server-side admin key. See [Apps Script setup](apps-script/README.md) to connect the room to an existing profile spreadsheet.
+
+The overview shows each player’s course progress, stars, trophies, last play, and active play time this week. Weeks start Monday in Toronto. Time is counted during visible, focused games and pauses after one minute of inactivity. The dashboard reports time recorded since this feature was introduced.

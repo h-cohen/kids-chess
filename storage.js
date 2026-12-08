@@ -54,13 +54,14 @@ function merge(local, remote, writable) {
 export class StorageService {
   constructor(publish, {storage = browserStorage(), request = (...args) => fetch(...args),
     endpoint = ENDPOINT, schedule = (run, delay) => setTimeout(run, delay),
-    cancel = timer => clearTimeout(timer)} = {}) {
+    cancel = timer => clearTimeout(timer), activity} = {}) {
     this.publish = publish;
     this.storage = storage;
     this.request = request;
     this.endpoint = endpoint;
     this.schedule = schedule;
     this.cancel = cancel;
+    this.activity = activity;
     this.retryDelay = 2000;
     this.profiles = new Map();
     this.pending = new Map();
@@ -216,6 +217,15 @@ export class StorageService {
     await this.mergeCloud(profiles, body.revisions);
     this.persist();
 
+    await this.uploadProfiles();
+    this.activitySupported = body.activity === 1;
+    if (this.activitySupported && this.activity) {
+      await this.uploadActivity();
+      await this.uploadProfiles();
+    }
+  }
+
+  async uploadProfiles() {
     while (this.pending.size) {
       const [id, uploadedVersion] = this.pending.entries().next().value;
       const profile = this.profiles.get(id);
@@ -235,6 +245,28 @@ export class StorageService {
     }
   }
 
+  async uploadActivity() {
+    for (const entry of this.activity.pending().slice(0,12)) {
+      const {KidName,device,week,seconds,lastPlayed,revision} = entry;
+      if (!this.get(KidName) || (this.revision(KidName) ?? '') !== revision) {
+        this.activity.acknowledge(entry);
+        continue;
+      }
+      try {
+        const response = await this.request(this.endpoint, {
+          method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, signal:AbortSignal.timeout(7000),
+          body:JSON.stringify({action:'activity.record',KidName,device,week,seconds,lastPlayed,revision}),
+        });
+        if (!response.ok) break;
+        const reply = await response.json();
+        if (!reply.ok && reply.error !== 'stale_profile' && reply.error !== 'invalid') break;
+        this.activity.acknowledge(entry);
+      } catch {
+        break;
+      }
+    }
+  }
+
   async mergeCloud(rows, revisions) {
     const cloud = new Map(rows.map(normalize).filter(Boolean).map(profile => [key(profile.KidName), profile]));
     this.refresh();
@@ -250,6 +282,7 @@ export class StorageService {
         const remote = cloud.get(id);
         if (remote && !state.deleted) this.profiles.set(id, remote);
         else this.profiles.delete(id);
+        if (state.deleted) this.activity?.forget(id);
         this.stats[id] = {streak:state.streak ?? 0};
         this.saveRound(id, null);
         this.saveRound(id, null, 'basic-ii');

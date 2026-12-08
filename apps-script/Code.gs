@@ -1,6 +1,8 @@
 // Install as the profile Web App entry point. Configuration is in Script Properties.
 const PROFILE_HEADERS = ['KidName', 'CurrentLevel', 'Stars', 'CompletedJSON'];
 const REVISION_PREFIX = 'profile-revision:';
+const ACTIVITY_HEADERS = ['ProfileKey','Week','Device','Seconds','LastPlayed'];
+const ACTIVITY_ZONE = 'America/Toronto';
 
 function doGet() {
   return response_(tryRequest_(() => {
@@ -14,6 +16,7 @@ function doGet() {
     }
     return {
       admin:(store.properties.getProperty('ADMIN_KEY') || '').length >= 32 ? 1 : 0,
+      activity:1,
       profiles:readProfiles_(store).map(row => row.profile),
       revisions,
     };
@@ -28,6 +31,7 @@ function doPost(event) {
     try { body = JSON.parse(raw); } catch { return {error:'invalid'}; }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return {error:'invalid'};
     const properties = PropertiesService.getScriptProperties();
+    if (body.action === 'activity.record') return recordActivity_(openProfiles_(properties), body);
     if (body.action) {
       if (!checkKey_(properties.getProperty('ADMIN_KEY'), body.adminKey)) return {error:'unauthorized'};
       return editProfiles_(openProfiles_(properties), body);
@@ -59,7 +63,7 @@ function openProfiles_(properties = PropertiesService.getScriptProperties()) {
   if (!sheet) throw new Error('Profile sheet is missing');
   const headers = sheet.getRange(1, 1, 1, 4).getValues()[0];
   if (PROFILE_HEADERS.some((name, index) => headers[index] !== name)) throw new Error('Profile sheet headers do not match');
-  return {sheet, properties};
+  return {sheet, spreadsheet, properties};
 }
 
 function checkKey_(expected, supplied) {
@@ -135,8 +139,10 @@ function writeProfile_(store, row, profile) {
 }
 
 function adminList_(store) {
+  const stats = activitySummary_(store);
   return {ok:true, profiles:readProfiles_(store).map(({profile,state}) => ({
     ...profile, revision:state?.revision ?? '', streak:state?.streak ?? 0,
+    activity:stats.get(revisionKey_(profile.KidName)) ?? {weeklySeconds:0,totalSeconds:0,lastPlayed:null},
   }))};
 }
 
@@ -152,6 +158,7 @@ function editProfiles_(store, body) {
     if (!source) return {error:'conflict'};
     setRevisions_(store.properties, [[source.profile.KidName, {revision:Utilities.getUuid(),deleted:true}]]);
     store.sheet.deleteRow(source.row);
+    editActivityOwner_(store, source.profile.KidName);
     SpreadsheetApp.flush();
     return adminList_(store);
   }
@@ -173,6 +180,7 @@ function editProfiles_(store, body) {
     writeProfile_(store,source?.row ?? target?.row,profile);
   }
   setRevisions_(store.properties, changes);
+  if (renamed) editActivityOwner_(store,source.profile.KidName,profile.KidName);
   return adminList_(store);
 }
 
@@ -197,4 +205,77 @@ function updateProgress_(store, body) {
     CompletedJSON:[...completed],
   });
   return {ok:true};
+}
+
+
+function activityWeek_(timestamp) {
+  const date = new Date(Utilities.formatDate(new Date(timestamp),ACTIVITY_ZONE,'yyyy-MM-dd')+'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate() - (date.getUTCDay()+6)%7);
+  return date.toISOString().slice(0,10);
+}
+
+function activitySheet_(store, create) {
+  const name = 'CheckmateActivity';
+  let sheet = store.spreadsheet.getSheetByName(name);
+  if (!sheet && create) {
+    sheet = store.spreadsheet.insertSheet(name);
+    sheet.appendRow(ACTIVITY_HEADERS);
+    sheet.getRange('A:C').setNumberFormat('@');
+  }
+  if (sheet) {
+    const headers = sheet.getRange(1,1,1,5).getValues()[0];
+    if (ACTIVITY_HEADERS.some((header,index) => header !== headers[index])) throw new Error('Activity sheet headers do not match');
+  }
+  return sheet;
+}
+
+function activityRows_(sheet) {
+  const count = (sheet?.getLastRow() ?? 0) - 1;
+  return count > 0 ? sheet.getRange(2,1,count,5).getValues() : [];
+}
+
+function recordActivity_(store, body) {
+  if (typeof body.KidName !== 'string' || typeof body.device !== 'string' ||
+      !/^[a-f0-9]{32}$/.test(body.device) || !number_(body.seconds,610000) || body.seconds < 1 ||
+      !number_(body.lastPlayed,Date.now()+300000) || body.week !== activityWeek_(body.lastPlayed)) return {error:'invalid'};
+  const row = findProfile_(readProfiles_(store),body.KidName);
+  if (!row || (row.state?.revision ?? '') !== (body.revision ?? '')) return {error:'stale_profile'};
+  const id = revisionKey_(row.profile.KidName);
+  const source = body.revision ? body.device + ':' + body.revision : body.device;
+  const sheet = activitySheet_(store,true);
+  const rows = activityRows_(sheet);
+  const index = rows.findIndex(([profile,week,device]) => profile === id && week === body.week && device === source);
+  if (index === -1) sheet.appendRow([id,body.week,source,body.seconds,body.lastPlayed]);
+  else {
+    const [, , , seconds,lastPlayed] = rows[index];
+    if (body.seconds > seconds || body.lastPlayed > lastPlayed) {
+      sheet.getRange(index+2,4,1,2).setValues([[Math.max(seconds,body.seconds),Math.max(lastPlayed,body.lastPlayed)]]);
+    }
+  }
+  SpreadsheetApp.flush();
+  return {ok:true};
+}
+
+function activitySummary_(store) {
+  const summary = new Map();
+  const currentWeek = activityWeek_(Date.now());
+  for (const [id,week, ,seconds,lastPlayed] of activityRows_(activitySheet_(store,false))) {
+    const record = summary.get(id) ?? {weeklySeconds:0,totalSeconds:0,lastPlayed:null};
+    record.totalSeconds += Number(seconds);
+    if (week === currentWeek) record.weeklySeconds += Number(seconds);
+    record.lastPlayed = Math.max(record.lastPlayed ?? 0,Number(lastPlayed));
+    summary.set(id,record);
+  }
+  return summary;
+}
+
+function editActivityOwner_(store, original, nickname) {
+  const sheet = activitySheet_(store,false);
+  const rows = activityRows_(sheet);
+  const prior = revisionKey_(original);
+  for (let index = rows.length-1; index >= 0; index--) {
+    if (rows[index][0] !== prior) continue;
+    if (nickname) sheet.getRange(index+2,1,1,1).setValues([[revisionKey_(nickname)]]);
+    else sheet.deleteRow(index+2);
+  }
 }
