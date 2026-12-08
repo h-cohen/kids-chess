@@ -31,3 +31,26 @@ test('deleting and renaming a player retire the old identity to block stale save
   assert.equal(api.POST({action:'admin.save',adminKey:ADMIN_KEY,profile:{...starter,KidName:'Tess'},streak:0}).ok,true);
   assert.deepEqual(api.GET().profiles,[{...starter,KidName:'Tess'}]);
 });
+
+test('headerless Sheet1 gets its header without losing the first profile or timestamps', () => {
+  const original = ['Tilly',2,1,'["avatar_owl","level_1_1"]','2026-12-07T12:15:00.000Z'];
+  const second = ['Tess',1,0,'["avatar_fox"]','2026-12-07T12:25:00.000Z'];
+  const now = Date.parse('2026-12-07T17:00:00Z');
+  const api = appsScript([], {rows:[original,second],now});
+  assert.equal(api.GET().admin,1);
+  assert.deepEqual(api.values,[['KidName','CurrentLevel','Stars','CompletedJSON','LastUpdated'],original,second]);
+  assert.equal(api.GET().profiles[0].LastUpdated,original[4]);
+  assert.equal(api.POST({...starter,CurrentLevel:3,Stars:2,CompletedJSON:[...starter.CompletedJSON,'level_1_2']}).ok,true);
+  assert.equal(api.values[1][4],new Date(now).toISOString());
+  assert.deepEqual(api.values[2],second);
+});
+
+test('an empty Sheet1 gets only headers and an unrelated layout is left untouched', () => {
+  const blank = appsScript([], {rows:[]});
+  assert.deepEqual(blank.GET().profiles,[]);
+  assert.deepEqual(blank.values,[['KidName','CurrentLevel','Stars','CompletedJSON','LastUpdated']]);
+  const unrelated = [['Name','Email','Notes']];
+  const other = appsScript([], {rows:unrelated, quiet:true});
+  assert.deepEqual(other.GET(),{error:'server'});
+  assert.deepEqual(other.values,unrelated);
+});

@@ -5,10 +5,10 @@ import vm from 'node:vm';
 export const ADMIN_KEY = 'mock-admin-key-do-not-use-in-production';
 const code = readFileSync(new URL('../../apps-script/Code.gs', import.meta.url), 'utf8');
 
-export function appsScript(profiles = [], {now = Date.now()} = {}) {
+export function appsScript(profiles = [], {now = Date.now(), rows, quiet = false} = {}) {
   const props = {PROFILE_SHEET_ID:'test',ADMIN_KEY};
   const headers = ['KidName','CurrentLevel','Stars','CompletedJSON'];
-  const values = [headers, ...profiles.map(profile => [
+  const values = rows?.map(row => [...row]) ?? [headers, ...profiles.map(profile => [
     profile.KidName,profile.CurrentLevel,profile.Stars,JSON.stringify(profile.CompletedJSON),
   ])];
   const table = records => ({
@@ -18,10 +18,11 @@ export function appsScript(profiles = [], {now = Date.now()} = {}) {
       getValues:() => records.slice(row-1,row+count-1).map(entry => entry.slice(col-1,col+width-1)),
       setValues:([entry]) => records[row-1].splice(col-1,width,...entry),
     }),
-    appendRow:entry => records.push(entry),
+    appendRow:entry => records.push(Array.from(entry)),
+    insertRowsBefore:(row,count) => records.splice(row-1,0,...Array.from({length:count},()=>[])),
     deleteRow:row => records.splice(row-1,1),
   });
-  const sheets = new Map([['Profiles',table(values)]]);
+  const sheets = new Map([['Sheet1',table(values)]]);
   const spreadsheet = {
     getSheetByName:name => sheets.get(name),
     insertSheet:name => {
@@ -53,7 +54,7 @@ export function appsScript(profiles = [], {now = Date.now()} = {}) {
       MimeType:{JSON:'json'},
       createTextOutput:content => ({setMimeType:() => content}),
     },
-    console,
+    console:quiet ? {error() {}} : console,
   });
   vm.runInContext(code,context);
   const GET = () => JSON.parse(context.doGet());

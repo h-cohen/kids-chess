@@ -1,5 +1,6 @@
 // Install as the profile Web App entry point. Configuration is in Script Properties.
 const PROFILE_HEADERS = ['KidName', 'CurrentLevel', 'Stars', 'CompletedJSON'];
+const SHEET1_HEADERS = [...PROFILE_HEADERS, 'LastUpdated'];
 const REVISION_PREFIX = 'profile-revision:';
 const ACTIVITY_HEADERS = ['ProfileKey','Week','Device','Seconds','LastPlayed'];
 const ACTIVITY_ZONE = 'America/Toronto';
@@ -59,11 +60,34 @@ function response_(data) {
 
 function openProfiles_(properties = PropertiesService.getScriptProperties()) {
   const spreadsheet = SpreadsheetApp.openById(properties.getProperty('PROFILE_SHEET_ID'));
-  const sheet = spreadsheet.getSheetByName(properties.getProperty('PROFILE_SHEET_NAME') || 'Profiles');
+  const sheet = spreadsheet.getSheetByName(properties.getProperty('PROFILE_SHEET_NAME') || 'Sheet1');
   if (!sheet) throw new Error('Profile sheet is missing');
-  const headers = sheet.getRange(1, 1, 1, 4).getValues()[0];
-  if (PROFILE_HEADERS.some((name, index) => headers[index] !== name)) throw new Error('Profile sheet headers do not match');
-  return {sheet, spreadsheet, properties};
+  const hasLastUpdated = ensureProfileHeaders_(sheet);
+  return {sheet, spreadsheet, properties, hasLastUpdated};
+}
+
+function ensureProfileHeaders_(sheet) {
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(SHEET1_HEADERS);
+    SpreadsheetApp.flush();
+    return true;
+  }
+  const first = sheet.getRange(1,1,1,5).getValues()[0];
+  if (PROFILE_HEADERS.every((header,index) => header === first[index])) return first[4] === 'LastUpdated';
+  const profile = profile_(Object.fromEntries(PROFILE_HEADERS.map((header,index) => [header,first[index]])),false);
+  const timestamp = first[4];
+  const isTimestamp = Object.prototype.toString.call(timestamp) === '[object Date]' ||
+    (typeof timestamp === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(timestamp));
+  let isProgress = false;
+  try { isProgress = Array.isArray(JSON.parse(first[3])); } catch {}
+  if (!profile || !isTimestamp || !Number.isFinite(new Date(timestamp).getTime()) || !isProgress) {
+    throw new Error('Profile sheet headers do not match');
+  }
+  // The original web app could put a player in row 1. Insert above it rather than replacing it.
+  sheet.insertRowsBefore(1,1);
+  sheet.getRange(1,1,1,SHEET1_HEADERS.length).setValues([SHEET1_HEADERS]);
+  SpreadsheetApp.flush();
+  return true;
 }
 
 function checkKey_(expected, supplied) {
@@ -117,12 +141,13 @@ function profile_(row, input) {
 function readProfiles_(store, includeDeleted = false) {
   const count = store.sheet.getLastRow() - 1;
   if (count < 1) return [];
-  const rows = store.sheet.getRange(2,1,count,4).getValues();
+  const rows = store.sheet.getRange(2,1,count,store.hasLastUpdated ? 5 : 4).getValues();
   return rows.flatMap((values,index) => {
     const profile = profile_(Object.fromEntries(PROFILE_HEADERS.map((header,i) => [header,values[i]])), false);
     if (!profile) return [];
     const state = revision_(store.properties, profile.KidName);
     if (state?.deleted && !includeDeleted) return [];
+    if (store.hasLastUpdated) profile.LastUpdated = values[4] ?? '';
     return [{row:index+2, profile, state}];
   });
 }
@@ -133,7 +158,8 @@ function findProfile_(rows, name) {
 
 function writeProfile_(store, row, profile) {
   const values = [profile.KidName,profile.CurrentLevel,profile.Stars,JSON.stringify(profile.CompletedJSON)];
-  if (row) store.sheet.getRange(row,1,1,4).setValues([values]);
+  if (store.hasLastUpdated) values.push(new Date(Date.now()).toISOString());
+  if (row) store.sheet.getRange(row,1,1,values.length).setValues([values]);
   else store.sheet.appendRow(values);
   SpreadsheetApp.flush();
 }
