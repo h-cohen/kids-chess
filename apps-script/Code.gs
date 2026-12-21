@@ -4,6 +4,11 @@ const SHEET1_HEADERS = [...PROFILE_HEADERS, 'LastUpdated'];
 const REVISION_PREFIX = 'profile-revision:';
 const ACTIVITY_HEADERS = ['ProfileKey','Week','Device','Seconds','LastPlayed'];
 const ACTIVITY_ZONE = 'America/Toronto';
+const ADMIN_MIN_LENGTH = 5;
+const ADMIN_MAX_LENGTH = 256;
+const ADMIN_ATTEMPT_LIMIT = 5;
+const ADMIN_ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
+const ADMIN_FAILURES_PROPERTY = 'admin-failed-attempts';
 
 function doGet() {
   return response_(tryRequest_(() => {
@@ -16,7 +21,7 @@ function doGet() {
       }
     }
     return {
-      admin:(store.properties.getProperty('ADMIN_KEY') || '').length >= 32 ? 1 : 0,
+      admin:validAdminKey_(store.properties.getProperty('ADMIN_KEY')) ? 1 : 0,
       activity:1,
       profiles:readProfiles_(store).map(row => row.profile),
       revisions,
@@ -34,7 +39,8 @@ function doPost(event) {
     const properties = PropertiesService.getScriptProperties();
     if (body.action === 'activity.record') return recordActivity_(openProfiles_(properties), body);
     if (body.action) {
-      if (!checkKey_(properties.getProperty('ADMIN_KEY'), body.adminKey)) return {error:'unauthorized'};
+      const error = authorizeAdmin_(properties,body.adminKey);
+      if (error) return {error};
       return editProfiles_(openProfiles_(properties), body);
     }
     return updateProgress_(openProfiles_(properties), body);
@@ -90,8 +96,30 @@ function ensureProfileHeaders_(sheet) {
   return true;
 }
 
+function validAdminKey_(key) {
+  return typeof key === 'string' && key.length >= ADMIN_MIN_LENGTH && key.length <= ADMIN_MAX_LENGTH;
+}
+
+function authorizeAdmin_(properties, supplied) {
+  const expected = properties.getProperty('ADMIN_KEY');
+  if (!validAdminKey_(expected)) return 'unauthorized';
+  const now = Date.now();
+  const previous = JSON.parse(properties.getProperty(ADMIN_FAILURES_PROPERTY) || 'null');
+  const active = previous?.until > now;
+  if (active && previous.count >= ADMIN_ATTEMPT_LIMIT) return 'rate_limited';
+  if (checkKey_(expected,supplied)) {
+    if (previous) properties.deleteProperty(ADMIN_FAILURES_PROPERTY);
+    return null;
+  }
+  properties.setProperties({[ADMIN_FAILURES_PROPERTY]:JSON.stringify({
+    count:active ? previous.count + 1 : 1,
+    until:active ? previous.until : now + ADMIN_ATTEMPT_WINDOW_MS,
+  })});
+  return 'unauthorized';
+}
+
 function checkKey_(expected, supplied) {
-  if (typeof expected !== 'string' || expected.length < 32 || typeof supplied !== 'string' || supplied.length > 256) return false;
+  if (!validAdminKey_(supplied)) return false;
   const a = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, expected, Utilities.Charset.UTF_8);
   const b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, supplied, Utilities.Charset.UTF_8);
   let mismatch = 0;

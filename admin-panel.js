@@ -29,6 +29,7 @@ const labels = {
   saved:['השינויים נשמרו.','Changes saved.'],
   removed:['השחקן הוסר.','Player removed.'],
   unauthorized:['מפתח המנהל לא התקבל.','The admin key was rejected.'],
+  rate_limited:['יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.','Too many attempts. Try again in a few minutes.'],
   setup:['לחדר המנהלים דרושה הגדרה בשרת Google Apps Script.','The Google Apps Script admin setup is still required.'],
   offline:['השרת אינו זמין כרגע. נסו שוב.','The service is unavailable. Try again.'],
   busy:['השרת עסוק. נסו שוב.','The service is busy. Try again.'],

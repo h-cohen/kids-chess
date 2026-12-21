@@ -4,6 +4,20 @@ import { ADMIN_KEY, appsScript } from './helpers/apps-script.mjs';
 
 const starter = {KidName:'Tilly',CurrentLevel:2,Stars:1,CompletedJSON:['avatar_owl','level_1_1']};
 
+test('five-character admin passwords work and failed attempts are limited server-side', () => {
+  const adminKey = 'Q7m!p';
+  const api = appsScript([starter],{adminKey});
+  const signIn = key => api.POST({action:'admin.list',adminKey:key});
+  assert.equal(api.GET().admin,1);
+  assert.equal(signIn(adminKey).ok,true);
+  for (let attempt = 0; attempt < 5; attempt++) assert.equal(signIn('wrong').error,'unauthorized');
+  assert.equal(signIn(adminKey).error,'rate_limited');
+  assert.equal(api.POST(starter).ok,true);
+  api.advance(15 * 60 * 1000);
+  assert.equal(signIn(adminKey).ok,true);
+  assert.equal(appsScript([], {adminKey:'four'}).GET().admin,0);
+});
+
 test('protected admin changes require a valid key and a current revision', () => {
   const api = appsScript([starter]);
   assert.deepEqual(api.POST({action:'admin.remove',original:'Tilly',revision:''}),{error:'unauthorized'});

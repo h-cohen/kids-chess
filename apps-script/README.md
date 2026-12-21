@@ -10,7 +10,9 @@ In **Project Settings → Script properties**, set the following values.
 | --- | --- |
 | `PROFILE_SHEET_ID` | The existing spreadsheet ID |
 | `PROFILE_SHEET_NAME` | Optional. Set it only if the profile tab uses a name other than `Sheet1`. |
-| `ADMIN_KEY` | The admin password you choose. Generate a random key of 32 to 256 characters and keep it in your password manager. |
+| `ADMIN_KEY` | The admin password you choose. Five characters are enough. Existing longer keys also work. |
+
+Five failed attempts in a 15-minute window temporarily lock the admin panel until that window ends. Gameplay saves continue during the lockout.
 
 After verifying the copy, use **Deploy → Manage deployments → Edit → New version → Deploy** on the existing web app. This keeps the URL already configured in the PWA. To sign in, tap the knight crest five times and enter the value you set for `ADMIN_KEY`. The admin requests verify it on the server. Store it in Script properties and your password manager. [Google Apps Script deployment versions](https://developers.google.com/apps-script/guides/versions)
 

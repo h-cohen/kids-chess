@@ -5,8 +5,8 @@ import vm from 'node:vm';
 export const ADMIN_KEY = 'mock-admin-key-do-not-use-in-production';
 const code = readFileSync(new URL('../../apps-script/Code.gs', import.meta.url), 'utf8');
 
-export function appsScript(profiles = [], {now = Date.now(), rows, quiet = false} = {}) {
-  const props = {PROFILE_SHEET_ID:'test',ADMIN_KEY};
+export function appsScript(profiles = [], {now = Date.now(), rows, quiet = false, adminKey = ADMIN_KEY} = {}) {
+  const props = {PROFILE_SHEET_ID:'test',ADMIN_KEY:adminKey};
   const headers = ['KidName','CurrentLevel','Stars','CompletedJSON'];
   const values = rows?.map(row => [...row]) ?? [headers, ...profiles.map(profile => [
     profile.KidName,profile.CurrentLevel,profile.Stars,JSON.stringify(profile.CompletedJSON),
@@ -38,6 +38,7 @@ export function appsScript(profiles = [], {now = Date.now(), rows, quiet = false
       getProperty:name => props[name],
       getProperties:() => ({...props}),
       setProperties:changes => Object.assign(props, changes),
+      deleteProperty:name => delete props[name],
     })},
     LockService:{getScriptLock:() => ({tryLock:() => true,releaseLock() {}})},
     Utilities:{
@@ -59,5 +60,5 @@ export function appsScript(profiles = [], {now = Date.now(), rows, quiet = false
   vm.runInContext(code,context);
   const GET = () => JSON.parse(context.doGet());
   const POST = body => JSON.parse(context.doPost({postData:{contents:JSON.stringify(body)}}));
-  return {GET,POST,values};
+  return {GET,POST,values, advance:ms => { now += ms; }};
 }
