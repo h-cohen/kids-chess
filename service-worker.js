@@ -1,4 +1,4 @@
-const CACHE = 'checkmate-trail-12';
+const CACHE = 'checkmate-trail-13';
 const CDN = 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js';
 const FILES = [
   './', './index.html', './styles.css', './app.js', './board-engine.js', './puzzle.js',

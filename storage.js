@@ -1,6 +1,6 @@
 import { courseDefinitions } from './curriculum.js';
 
-export const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxkwqT_OKOyCBmOL01sjYdtrUbqQGkC8UY3jUJ0bulrGt5RjQq7E_51ZvyBWH-w8_0U/exec';
+export const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxEoEQf_Q_an0-E_rMvdlcRJjHqT59hjWjYVHaF-Hf8iP5efm56bPRYRqkfX83aTyJrA/exec';
 
 export const avatars = [
   {id:'fox', emoji:'🦊', label:'Fox', color:'#ffe2cd'},
